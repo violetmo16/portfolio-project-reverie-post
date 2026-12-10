@@ -109,7 +109,7 @@ export default function Home() {
           <h1 className="h1">Other worlds await</h1>
           <p className="body-l">A new fantasy or sci-fi world, delivered every month. Discover thoughtfully chosen new releases in special hardcover editions worth keeping.</p>
           <div className="row gap-16">
-            {member ? <Btn to="/account">Go to My Subscription</Btn> : <Btn to="/plans">Subscribe now</Btn>}
+            {member ? <Btn to="/account">Go to My Subscription</Btn> : <Btn to="/subscribe">Subscribe now</Btn>}
             <Btn variant="secondary" to="/plans">See plans</Btn>
           </div>
           <p className="small">Thoughtfully curated - Special hardcover editions - Ships from Montréal</p>
@@ -253,7 +253,7 @@ export default function Home() {
       </section>
 
       <ClosingCTA title="There's always another world to discover." text="Choose a plan that fits your reading life. Stay for the stories, not because you have to.">
-        {member ? <Btn to="/account">Go to My Subscription</Btn> : <Btn to="/plans">Subscribe now</Btn>}
+        {member ? <Btn to="/account">Go to My Subscription</Btn> : <Btn to="/subscribe">Subscribe now</Btn>}
         <Btn variant="secondary" to="/plans">See plans</Btn>
       </ClosingCTA>
     </main>

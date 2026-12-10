@@ -10,7 +10,7 @@ import { useMember } from '../state/demo';
 const UPCOMING = [
   { img: '/assets/upcoming-pick-the-iron-garden-sutra.webp', month: 'January 2027 - Revealed', title: 'The Iron Garden Sutra', lines: ['A. D. Sui', 'Sci-fi mystery - Philosophical horror'], meta: 'Skip by Dec 30, 11:59 pm ET', meta2: 'Renews Jan 1 - Ships Jan 14–20', locked: false },
   { img: '/assets/upcoming-pick-february-teaser.webp', month: 'February 2027', title: 'Another world awaits', lines: ['Revealed January 1'], meta: 'Skip by January 30 - Renews February 1', locked: true },
-  { img: '/assets/upcoming-pick-march-teaser.webp', month: 'March 2027', title: 'A story still under wraps', lines: ['Revealed February 1'], meta: 'Skip by February 26 - Renews March 1', locked: true },
+  { img: '/assets/upcoming-pick-march-teaser.webp', month: 'March 2027', title: 'A story still under wraps', lines: ['Revealed February 1'], meta: 'Skip by February 27 - Renews March 1', locked: true },
 ];
 
 export default function Books() {
@@ -151,7 +151,7 @@ export default function Books() {
       </section>
 
       <ClosingCTA title="Found a world you’d like to visit?" text="Choose the experience that suits your reading life. Every plan includes the same monthly book.">
-        {member ? <Btn to="/account">Go to My Subscription</Btn> : <Btn to="/plans">Subscribe now</Btn>}
+        {member ? <Btn to="/account">Go to My Subscription</Btn> : <Btn to="/subscribe">Subscribe now</Btn>}
         <Btn variant="secondary" to="/plans">See plans</Btn>
       </ClosingCTA>
     </main>

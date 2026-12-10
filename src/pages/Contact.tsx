@@ -50,8 +50,8 @@ export default function Contact() {
   const fillSample = () => {
     const sample: Form = {
       topic: 'order',
-      name: member ? `${member.details.first} ${member.details.last}`.trim() : 'Maya Chen',
-      email: member ? member.details.email || 'you@example.com' : 'maya@example.com',
+      name: member ? `${member.details.first} ${member.details.last}`.trim() : 'Elanor Vale',
+      email: member ? member.details.email || 'you@example.com' : 'elanor@example.com',
       order: f.order || member?.order || 'RP-DEMO-1205',
       message: `Hi! My December box shows as preparing. Could you let me know when it’s expected to ship to ${member ? placeOf(member.details) : 'Toronto'}? Thank you!`,
     };

@@ -24,8 +24,8 @@ function AccountMenu() {
   return (
     <div className="account-menu" ref={ref}>
       <button ref={btnRef} type="button" className="account-menu__btn" aria-expanded={open} aria-controls="account-menu-list" onClick={() => setOpen(!open)}>
-        {/* Maya (the demo member) gets her portrait; anyone else gets the shared member icon */}
-        <img className="avatar avatar--photo" src={first === 'Maya' ? '/assets/avatar-maya.webp' : '/assets/avatar-member.webp'} alt="" />
+        {/* Elanor (the demo member) gets her portrait; anyone else gets the shared member icon */}
+        <img className="avatar avatar--photo" src={first === 'Elanor' ? '/assets/avatar-elanor.webp' : '/assets/avatar-member.webp'} alt="" />
         {first}’s account
         <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5" stroke="currentColor" strokeWidth="2" fill="none" /></svg>
       </button>
@@ -85,7 +85,7 @@ function MobileMenu() {
               {member ? (
                 <>
                   <div className="mobile-menu__who">
-                    <img className="avatar avatar--photo" src={first === 'Maya' ? '/assets/avatar-maya.webp' : '/assets/avatar-member.webp'} alt="" />
+                    <img className="avatar avatar--photo" src={first === 'Elanor' ? '/assets/avatar-elanor.webp' : '/assets/avatar-member.webp'} alt="" />
                     <span className="stack"><strong>{first}’s account</strong><span className="small muted">{member.details.email || 'Demo account for this browser session'}</span></span>
                   </div>
                   <Link className="link" to="/account#details">Account details</Link>
@@ -93,7 +93,7 @@ function MobileMenu() {
                 </>
               ) : (
                 <>
-                  <Btn to="/plans" block onClick={() => setOpen(false)}>Subscribe now</Btn>
+                  <Btn to="/subscribe" block onClick={() => setOpen(false)}>Subscribe now</Btn>
                   <button type="button" className="btn btn--secondary btn--block" onClick={() => { setOpen(false); openLogin(); }}>Sign in</button>
                 </>
               )}
@@ -153,7 +153,7 @@ export function SiteHeader() {
           ) : (
             <>
               <button type="button" className="link" onClick={() => openLogin()}>Sign in</button>
-              <Btn to="/plans">Subscribe now</Btn>
+              <Btn to="/subscribe">Subscribe now</Btn>
             </>
           )}
         </div>

@@ -60,7 +60,7 @@ export default function Account() {
           <Glow color="violet" style={{ left: '20%', top: 120, width: 500, height: 480 }} />
           <Glass lights="pink-cyan" pad="l" className="closing" style={{ maxWidth: 760 }}>
             <h1 className="h2">Sign in to see your subscription</h1>
-            <p className="body muted">Your next book, box tracking and plan settings live here. {state.member ? 'Sign back in to pick up where you left off.' : 'Use the demo account to explore as Maya, a Book Only member in Toronto.'}</p>
+            <p className="body muted">Your next book, box tracking and plan settings live here. {state.member ? 'Sign back in to pick up where you left off.' : 'Use the demo account to explore as Elanor, a Book Only member in Toronto.'}</p>
             <div className="row gap-16"><Btn onClick={() => openLogin('/account')}>Sign in</Btn><Btn variant="secondary" to="/plans">See plans</Btn></div>
           </Glass>
         </section>
@@ -255,7 +255,7 @@ export default function Account() {
             </Glass>
             <Glass className="detail-card">
               <h3 className="h3">Email address</h3>
-              <p className="small muted">{kept(d.email)}<br />{d.email === 'maya@example.com' ? 'Fictional account' : d.email ? 'Kept only until you refresh' : 'Only your first name is saved'}</p>
+              <p className="small muted">{kept(d.email)}<br />{d.email === 'elanor@example.com' ? 'Fictional account' : d.email ? 'Kept only until you refresh' : 'Only your first name is saved'}</p>
               <Btn variant="tertiary" small onClick={open('email')}>Edit email</Btn>
             </Glass>
           </div>

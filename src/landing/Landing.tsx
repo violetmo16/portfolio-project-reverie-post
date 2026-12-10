@@ -56,8 +56,15 @@ export default function Landing() {
             <div className="lp-endfade" data-endfade aria-hidden="true" />
 
             <div className="lp-hint" data-hint aria-hidden="true">
-              <svg width="18" height="26" viewBox="0 0 18 26" fill="none"><rect x="1" y="1" width="16" height="24" rx="8" stroke="currentColor" strokeWidth="1.5" /><circle className="lp-hint__dot" cx="9" cy="8" r="2" fill="currentColor" /></svg>
-              <span>Scroll to begin</span>
+              <span className="lp-hint__mouse">
+                <svg width="18" height="26" viewBox="0 0 18 26" fill="none"><rect x="1" y="1" width="16" height="24" rx="8" stroke="currentColor" strokeWidth="1.5" /><circle className="lp-hint__dot" cx="9" cy="8" r="2" fill="currentColor" /></svg>
+                <span>Scroll to begin</span>
+              </span>
+              {/* Touch screens: a fingertip sliding up, and "Swipe" instead of "Scroll". */}
+              <span className="lp-hint__touch">
+                <svg width="18" height="26" viewBox="0 0 18 26" fill="none"><path d="M9 3v13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.45" /><path d="m5 7 4-4 4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><circle className="lp-hint__tip" cx="9" cy="20" r="4" stroke="currentColor" strokeWidth="1.5" /></svg>
+                <span>Swipe up to begin</span>
+              </span>
             </div>
           </div>
         </div>

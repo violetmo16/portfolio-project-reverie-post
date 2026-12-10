@@ -34,13 +34,13 @@ export interface DemoState {
   draft: { plan: PlanId; province: string; postal: string; details: Details | null; estimated?: boolean }; // estimated: the reader ran the shipping estimator
 }
 
-export const MAYA: Details = {
-  first: 'Maya', last: 'Chen', email: 'maya@example.com', phone: '',
+export const ELANOR: Details = {
+  first: 'Elanor', last: 'Vale', email: 'elanor@example.com', phone: '',
   street: '123 Example Street', unit: '', city: 'Toronto', province: 'ON', postal: 'M5V 2T6',
 };
 
-const mayaMember = (): Member => ({
-  details: MAYA, plan: 'book', paidPlan: 'book', paidProvince: MAYA.province, status: 'active', skips: {},
+const elanorMember = (): Member => ({
+  details: ELANOR, plan: 'book', paidPlan: 'book', paidProvince: ELANOR.province, status: 'active', skips: {},
   payment: { method: 'card', last4: '4242' }, order: 'RP-DEMO-1205', joined: 'December 6, 2026',
 });
 
@@ -52,19 +52,19 @@ const initial: DemoState = {
 
 const KEY = 'reverie-demo-v1';
 
-/** Maya is fictional, so her details can be kept in full. */
-export const isMaya = (d: Details | null | undefined) => !!d && d.email.trim().toLowerCase() === MAYA.email;
+/** Elanor is fictional, so her details can be kept in full. */
+export const isElanor = (d: Details | null | undefined) => !!d && d.email.trim().toLowerCase() === ELANOR.email;
 
 /* Privacy: a visitor may type their own details. Only their first name (plus the province, needed for
    prices) is written to storage, and only to sessionStorage, which the browser clears when the tab closes.
    Everything else lives in memory and is gone after a refresh. */
 const redact = (d: Details): Details =>
-  isMaya(d) ? d : { ...d, last: '', email: '', phone: '', street: '', unit: '', city: '', postal: '' };
+  isElanor(d) ? d : { ...d, last: '', email: '', phone: '', street: '', unit: '', city: '', postal: '' };
 
 const toStorage = (s: DemoState): DemoState => ({
   ...s,
   member: s.member ? { ...s.member, details: redact(s.member.details) } : null,
-  draft: { ...s.draft, postal: s.draft.details && !isMaya(s.draft.details) ? '' : s.draft.postal, details: s.draft.details ? redact(s.draft.details) : null },
+  draft: { ...s.draft, postal: s.draft.details && !isElanor(s.draft.details) ? '' : s.draft.postal, details: s.draft.details ? redact(s.draft.details) : null },
 });
 
 const load = (): DemoState => {
@@ -105,15 +105,15 @@ function useDemoStore() {
         ...s,
         signedIn: true,
         member: {
-          details: s.draft.details ?? MAYA,
-          plan: s.draft.plan, paidPlan: s.draft.plan, paidProvince: (s.draft.details ?? MAYA).province, status: 'active', skips: {},
+          details: s.draft.details ?? ELANOR,
+          plan: s.draft.plan, paidPlan: s.draft.plan, paidProvince: (s.draft.details ?? ELANOR).province, status: 'active', skips: {},
           payment: { method, last4 }, order: 'RP-DEMO-1209', joined: 'December 9, 2026',
         },
       })),
-    /** 'maya' loads the fictional demo member; 'own' signs back in to the member created in this browser session. */
-    signIn: (who: 'maya' | 'own' = 'maya') => setState((s) => ({
+    /** 'elanor' loads the fictional demo member; 'own' signs back in to the member created in this browser session. */
+    signIn: (who: 'elanor' | 'own' = 'elanor') => setState((s) => ({
       ...s, signedIn: true,
-      member: who === 'own' && s.member ? s.member : isMaya(s.member?.details) ? s.member : mayaMember(),
+      member: who === 'own' && s.member ? s.member : isElanor(s.member?.details) ? s.member : elanorMember(),
     })),
     signOut: () => setState((s) => ({ ...s, signedIn: false })),
     skip: (key: string) => patchMember((m) => ({ ...m, skips: { ...m.skips, [key]: true } })),

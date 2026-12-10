@@ -72,6 +72,14 @@ html:has(body.landing-body) { scroll-behavior: smooth; }
 }
 .lp-hint__dot { animation: lp-hint 1.8s var(--ease-in-out) infinite; }
 @keyframes lp-hint { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(9px); opacity: 0; } 100% { transform: translateY(0); opacity: 0; } }
+.lp-hint__mouse, .lp-hint__touch { display: flex; align-items: center; gap: 10px; }
+.lp-hint__touch { display: none; }
+.lp-hint__tip { animation: lp-swipe 1.8s var(--ease-in-out) infinite; }
+@keyframes lp-swipe { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(-9px); opacity: 0; } 100% { transform: translateY(0); opacity: 0; } }
+@media (hover: none) and (pointer: coarse) {
+  .lp-hint__mouse { display: none; }
+  .lp-hint__touch { display: flex; }
+}
 
 /* ---------- Progress dots ---------- */
 .lp-dots {
@@ -154,5 +162,5 @@ html:has(body.landing-body) { scroll-behavior: smooth; }
 
 @media (prefers-reduced-motion: reduce) {
   html:has(body.landing-body) { scroll-behavior: auto; }
-  .lp-fire, .lp-stars, .lp-hint__dot, .lp-music__wave { animation: none; }
+  .lp-fire, .lp-stars, .lp-hint__dot, .lp-hint__tip, .lp-music__wave { animation: none; }
 }

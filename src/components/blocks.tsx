@@ -86,9 +86,27 @@ export function ComparisonTable() {
           ))}
         </tbody>
       </table>
+      {/* Phones: the same comparison, one plan at a time, so no column hides off-screen. */}
+      <div className="compare-stack">
+        {COMPARE_PLANS.map((name, i) => (
+          <section key={name} className="compare-plan" aria-label={name}>
+            <h3 className="compare-plan__name">{name}</h3>
+            <ul>
+              {COMPARISON.map((row) => (
+                <li key={row.label} className={row.included ? (row.included[i] ? 'yes' : 'no') : ''}>
+                  <span className="compare-plan__label">{row.included && <Check on={row.included[i]} />}{row.label}</span>
+                  <span className="compare-plan__value">{row.values[i]}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
     </Glass>
   );
 }
+
+const COMPARE_PLANS = ['Book Only', 'Book + Audio + Art', 'Deluxe'];
 
 const MILESTONE_COLORS = ['gold', 'cyan', 'violet', 'pink'] as const;
 

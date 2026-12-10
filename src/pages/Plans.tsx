@@ -42,6 +42,13 @@ function Estimator() {
     if (!member) setEstimate(prov, formatPostal(postal));
     setUpdated(true);
     setTimeout(() => setUpdated(false), 1200);
+    // On phones the result sits below the form, out of view: bring the new total on screen.
+    requestAnimationFrame(() => {
+      const result = document.getElementById('estimate-result');
+      if (!result || result.getBoundingClientRect().bottom <= window.innerHeight) return;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      result.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+    });
   };
 
   return (
@@ -64,7 +71,7 @@ function Estimator() {
         <img src="/assets/our-plans-shipping-carriage.webp" alt="" style={{ marginTop: 'auto', width: '100%', maxHeight: 190, objectFit: 'contain' }} />
       </Glass>
 
-      <Glass pad="none" className={`stack gap-16 estimate${updated ? ' pulse' : ''}${stale ? ' is-stale' : ''}`} style={{ padding: 32 }}>
+      <Glass id="estimate-result" pad="none" className={`stack gap-16 estimate${updated ? ' pulse' : ''}${stale ? ' is-stale' : ''}`} style={{ padding: 32 }}>
         <h3 className="h3" aria-live="polite">{q.plan.name} - {q.prov.city} example</h3>
         {stale && <p className="estimate__note" role="status">This estimate is for {q.prov.name}. Press “Estimate shipping” to update it.</p>}
         <div className="lines">

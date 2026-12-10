@@ -5,7 +5,7 @@ interface Lead { first: string; last: string; email: string; phone: string }
 type Errors = Partial<Record<keyof Lead, string>>;
 
 const EMPTY: Lead = { first: '', last: '', email: '', phone: '' };
-const SAMPLE: Lead = { first: 'Maya', last: 'Chen', email: 'maya@example.com', phone: '' };
+const SAMPLE: Lead = { first: 'Elanor', last: 'Vale', email: 'elanor@example.com', phone: '' };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 // Same rules and messages as the Subscribe page's contact block.

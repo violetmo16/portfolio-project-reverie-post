@@ -75,6 +75,17 @@
 .compare td svg { display: inline-block; vertical-align: -3px; margin-right: 8px; }
 .compare td.yes svg { color: var(--rp-cyan-400); }
 .compare td.no svg { color: rgba(186, 196, 231, 0.6); }
+.compare-stack { display: none; }
+.compare-plan { background: rgba(23, 32, 75, 0.75); border-radius: 10px; padding: 16px; }
+.compare-plan__name { font-size: 18px; line-height: 26px; font-weight: 600; color: var(--rp-cyan-400); margin-bottom: 8px; }
+.compare-plan ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.compare-plan li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid rgba(165, 139, 255, 0.18); font-size: 15px; line-height: 22px; }
+.compare-plan li:first-child { border-top: 0; }
+.compare-plan__label { font-weight: 600; }
+.compare-plan__label svg { display: inline-block; vertical-align: -3px; margin-right: 8px; }
+.compare-plan li.yes svg { color: var(--rp-cyan-400); }
+.compare-plan li.no svg { color: rgba(186, 196, 231, 0.6); }
+.compare-plan__value { color: var(--rp-lavender-200); text-align: right; flex-shrink: 0; }
 
 /* ---------- Milestones ---------- */
 .milestones__rail { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; height: 64px; margin-bottom: 32px; }

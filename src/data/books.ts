@@ -57,5 +57,5 @@ export const GENRES = [
 export const SCHEDULE = [
   { key: '2027-01', month: 'January 2027', reveal: 'December 1', skipBy: 'December 30, 2026', charge: 'January 1, 2027' },
   { key: '2027-02', month: 'February 2027', reveal: 'January 1', skipBy: 'January 30, 2027', charge: 'February 1, 2027' },
-  { key: '2027-03', month: 'March 2027', reveal: 'February 1', skipBy: 'February 26, 2027', charge: 'March 1, 2027' },
+  { key: '2027-03', month: 'March 2027', reveal: 'February 1', skipBy: 'February 27, 2027', charge: 'March 1, 2027' },
 ];

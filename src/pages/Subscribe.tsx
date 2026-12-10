@@ -4,7 +4,7 @@ import { CheckoutFaqs, Money, PlanSummary } from '../components/checkout';
 import { PageHero, SupportCTA } from '../components/layout';
 import { Btn, Field, Glass, Glow } from '../components/ui';
 import { cad, formatPostal, POSTAL_RE, postalMatchesProvince, PROVINCES, quote } from '../data/pricing';
-import { MAYA, useDemo, useMember, type Details } from '../state/demo';
+import { ELANOR, useDemo, useMember, type Details } from '../state/demo';
 import { useUi } from '../state/ui';
 
 type Errors = Partial<Record<keyof Details | 'password', string>>;
@@ -53,10 +53,10 @@ export default function Subscribe() {
   };
 
   const fillSample = () => {
-    setD({ ...MAYA });
+    setD({ ...ELANOR });
     setPassword('demo-pass1');
     setErrors({});
-    toast('Sample details added for Maya Chen.');
+    toast('Sample details added for Elanor Vale.');
   };
 
   const submit = (e: React.FormEvent) => {
