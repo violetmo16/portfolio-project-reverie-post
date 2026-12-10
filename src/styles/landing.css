@@ -59,13 +59,15 @@ html:has(body.landing-body) { scroll-behavior: smooth; }
 .lp-card .h1 { font-size: clamp(36px, 3.4vw, 52px); }
 .lp-card--left { top: 50%; margin-top: -150px; }
 .lp-card--left-high { top: clamp(120px, 16svh, 180px); }
-.lp-card--center-high { top: clamp(120px, 14svh, 160px); left: 50%; margin-left: max(-400px, -50vw + var(--page-pad)); width: min(800px, 100% - 2 * var(--page-pad)); text-align: center; }
 .lp-ctas { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
 
+/* Scroll hint: a small glass pill, matching the progress dots */
 .lp-hint {
   position: absolute; z-index: 22; left: 50%; bottom: 28px; translate: -50% 0;
-  display: flex; flex-direction: column; align-items: center; gap: 8px;
-  font-size: 14px; font-weight: 600; color: var(--rp-lavender-50); text-shadow: 0 1px 8px rgba(8, 11, 45, 0.9);
+  display: flex; align-items: center; gap: 10px; padding: 8px 18px 8px 14px; border-radius: 999px;
+  background: rgba(8, 11, 45, 0.45); border: 1px solid rgba(165, 139, 255, 0.35);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  font-size: 14px; line-height: 20px; font-weight: 600; color: var(--rp-lavender-50); white-space: nowrap;
   pointer-events: none;
 }
 .lp-hint__dot { animation: lp-hint 1.8s var(--ease-in-out) infinite; }
@@ -82,6 +84,22 @@ html:has(body.landing-body) { scroll-behavior: smooth; }
 .lp-dot::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: rgba(245, 243, 255, 0.45); transition: transform 0.3s var(--ease-out), background-color 0.3s; }
 .lp-dot:hover::before { background: var(--rp-lavender-50); }
 .lp-dot.is-active::before { background: var(--rp-gold-400); transform: scale(1.4); box-shadow: 0 0 10px rgba(255, 209, 102, 0.6); }
+
+/* ---------- Music toggle (glass pill, top right) ---------- */
+.lp-music {
+  position: fixed; z-index: 45; right: 24px; top: 24px; /* right edge lines up with the progress dots */
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border-radius: 999px;
+  background: rgba(8, 11, 45, 0.45); border: 1px solid rgba(165, 139, 255, 0.35);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  font-size: 14px; font-weight: 600; color: var(--rp-lavender-50); cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.lp-music:hover { border-color: var(--rp-cyan-400); }
+.lp-music.is-on { border-color: rgba(255, 209, 102, 0.6); }
+.lp-music.is-on svg { color: var(--rp-gold-400); }
+.lp-music__wave { animation: lp-wave 1.6s ease-in-out infinite; }
+.lp-music__wave--2 { animation-delay: 0.3s; }
+@keyframes lp-wave { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
 /* ---------- Form ---------- */
 .lp-form {
@@ -109,19 +127,25 @@ html:has(body.landing-body) { scroll-behavior: smooth; }
 @media (max-width: 760px) {
   :root { --page-pad: 16px; }
   .lp-logo { top: 16px; font-size: 18px; }
+  .lp-music { top: 12px; right: 12px; height: 36px; padding: 0 10px; }
+  .lp-music span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   /* Subjects sit low in every scene, so the cards move to the top, over sky and canopy. */
-  .lp-card, .lp-card--left, .lp-card--left-high, .lp-card--center-high {
+  .lp-card, .lp-card--left, .lp-card--left-high {
     top: 68px; margin: 0; left: 16px; width: calc(100% - 32px); padding: 20px 22px; gap: 10px; text-align: left;
   }
-  .lp-card.lp-card--m-bottom { top: auto; bottom: calc(20px + env(safe-area-inset-bottom)); }
+  .lp-card.lp-card--m-bottom { top: auto; bottom: calc(58px + env(safe-area-inset-bottom)); }
   .lp-card .h1 { font-size: 28px; line-height: 1.25; }
   .lp-card .body-l { font-size: 17px; line-height: 25px; }
   .lp-ctas { flex-direction: column; gap: 10px; }
   .lp-ctas .btn { width: 100%; height: 50px; }
-  .lp-dots { right: 6px; padding: 4px 2px; transition: opacity 0.3s; }
+  /* Phones: the dots become a row at the bottom centre, so they never sit on a card. */
+  .lp-dots {
+    top: auto; right: auto; bottom: calc(14px + env(safe-area-inset-bottom)); left: 50%; translate: -50% 0;
+    flex-direction: row; gap: 2px; padding: 2px 6px; transition: opacity 0.3s;
+  }
   .lp-dots.is-form { opacity: 0; pointer-events: none; }
   .lp-dot { width: 20px; height: 20px; }
-  .lp-hint { bottom: 20px; }
+  .lp-hint { bottom: calc(58px + env(safe-area-inset-bottom)); }
   .lp-form { padding: 88px 16px 160px; }
   .lp-form__card { padding: 24px 20px; }
   .lp-form .form-grid { grid-template-columns: 1fr; }
@@ -130,5 +154,5 @@ html:has(body.landing-body) { scroll-behavior: smooth; }
 
 @media (prefers-reduced-motion: reduce) {
   html:has(body.landing-body) { scroll-behavior: auto; }
-  .lp-fire, .lp-stars, .lp-hint__dot { animation: none; }
+  .lp-fire, .lp-stars, .lp-hint__dot, .lp-music__wave { animation: none; }
 }

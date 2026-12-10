@@ -1,8 +1,9 @@
 // Scroll landing: export each scene's registered layers (1440×1024, never cropped) to WebP,
 // at full size, plus the form background.
 import sharp from 'sharp';
-import { readdir, mkdir } from 'node:fs/promises';
+import { readdir, mkdir, copyFile } from 'node:fs/promises';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 const src = path.resolve('Scroll landing/Assets');
 const out = path.resolve('public/landing');
@@ -31,4 +32,18 @@ for (const [n, dir] of [...dirs].sort()) {
 }
 const bg = path.join(src, 'scene-06-the-form-background.png');
 console.log('form-bg', (await save(bg, path.join(out, 'form-bg.webp'), 1487)) + 'KB');
+// Optional background music: copy the Pixabay track if it's in the assets folder.
+const track = (await readdir(src)).find((f) => /wandering-knight.*\.mp3$/i.test(f));
+if (track) {
+  await mkdir(path.join(out, 'music'), { recursive: true });
+  const dest = path.join(out, 'music', 'the-wandering-knight.mp3');
+  try {
+    // 128 kbps is plenty for quiet background music and halves the download on phones.
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(src, track), '-vn', '-map_metadata', '-1', '-c:a', 'libmp3lame', '-b:a', '128k', dest]);
+    console.log('music', track, '-> 128 kbps');
+  } catch {
+    await copyFile(path.join(src, track), dest); // no ffmpeg: use the file as it is
+    console.log('music', track, '(copied as is; install ffmpeg to re-encode)');
+  }
+} else console.log('music: no *wandering-knight*.mp3 in', src);
 console.log('total', Math.round(total / 1024 / 1024 * 10) / 10 + 'MB');

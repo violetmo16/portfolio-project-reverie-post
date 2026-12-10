@@ -24,3 +24,4 @@ npm run assets:landing   # re-export "Scroll landing/Assets" layers to public/la
 
 - Scene data (copy, layer depths, focal points, card placement) lives in `src/landing/scenes.ts`; the scroll engine is `src/landing/useScrollScenes.ts` (no animation library).
 - With reduced motion, scenes cross-fade without parallax.
+- Optional background music (off by default, landing only): put the Pixabay MP3 of “The Wandering Knight” by kaazoom (filename containing `wandering-knight`) in `Scroll landing/Assets/` and run `npm run assets:landing`; it is copied to `public/landing/music/`. Pixabay Content License: commercial use, no attribution required (credited in the footer anyway); don't offer the raw file as a download.

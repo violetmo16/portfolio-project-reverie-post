@@ -101,7 +101,7 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
           const aIn = i === 0 ? 1 : smooth(-0.3, 0.06, t);
           const aOut = i === LAST ? 0 : smooth(HOLD - 0.12, HOLD + 0.28, t);
           const op = aIn * (1 - aOut);
-          const ty = rm ? 0 : (1 - aIn) * 28 - aOut * 40;
+          const ty = rm ? 0 : ((1 - aIn) * 28 - aOut * 40) * (narrow.matches ? 0.45 : 1); // short slide on phones, clear of the top bar
           sc.card.style.opacity = op.toFixed(3);
           sc.card.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
           sc.card.inert = op < 0.15;

@@ -11,7 +11,7 @@ export interface Scene {
   /** Horizontal focal point (0–1) used when the screen is narrower than the art. */
   focus: number;
   /** Card placement on wide screens. */
-  card: 'left' | 'left-high' | 'center-high';
+  card: 'left' | 'left-high';
   /** On phones cards sit at the top, over sky and canopy, unless the subject is up there. */
   cardMobile?: 'bottom';
   layers: Layer[];
@@ -45,7 +45,7 @@ export const SCENES: Scene[] = [
     title: 'Some worlds stay with you.',
     text: 'Ancient magic. Unfamiliar futures. Characters who feel like old friends. We choose stories worth carrying long after the final page.',
     focus: 0.32,
-    card: 'center-high',
+    card: 'left-high', // over the waterfalls, clear of the boat below
     // Lake reflections are painted into the water layer, so the boat stays with it.
     layers: [L(3, '01', 0), L(3, '02', 0.06), L(3, '03', 0.2), L(3, '04', 0.06), L(3, '05', 0.72), L(3, '06', 1)],
   },
