@@ -225,3 +225,13 @@
 /* Locked demo card fields */
 .input--locked { color: var(--rp-lavender-200); background: rgba(8, 11, 45, 0.35); cursor: default; }
 .next-charge--wrap { white-space: normal; }
+
+/* Layout classes that were inline styles (moved so the responsive layer can override them) */
+.split { display: grid; grid-template-columns: 1fr 480px; gap: 64px; align-items: center; }
+.filters-bar { justify-content: space-between; align-items: flex-end; margin-bottom: 32px; }
+.filters { align-items: flex-end; }
+.filters .input { width: 260px; }
+.feature--member { gap: 48px; }
+.feature--member .feature__cover { width: 300px; }
+.sub-card__side { width: 380px; }
+.order-row { justify-content: space-between; padding: 24px 28px; }

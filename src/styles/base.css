@@ -7,7 +7,6 @@ html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
-  min-width: 1152px;
   background: var(--rp-indigo-950);
   color: var(--rp-lavender-50);
   font-family: var(--font-body);

@@ -1,6 +1,6 @@
 # The Reverie Post — prototype
 
-Coded, clickable prototype of the Reverie Post case study (desktop, 1280px+).
+Coded, clickable prototype of the Reverie Post case study. Designed desktop-first (1280px+), with a responsive layer for tablets and phones in `src/styles/responsive.css` (breakpoints at 1100, 900 and 760px; desktop layouts are untouched).
 
 ```bash
 npm install

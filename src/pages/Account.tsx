@@ -119,8 +119,8 @@ export default function Account() {
             </div>
           )}
 
-          <Glass lights="pink-cyan" pad="l" className="feature" style={{ gap: 48 }}>
-            <div className={`feature__cover${janSkipped || !active ? ' dimmed' : ''}`} style={{ width: 300 }}>
+          <Glass lights="pink-cyan" pad="l" className="feature feature--member">
+            <div className={`feature__cover${janSkipped || !active ? ' dimmed' : ''}`}>
               <BookCover img={NEXT_PICK.cover} author={NEXT_PICK.coverAuthor} title={NEXT_PICK.coverTitle} />
             </div>
             <div className="feature__details" style={{ gap: 14 }}>
@@ -170,7 +170,7 @@ export default function Account() {
                 )}
               </div>
             </div>
-            <div className="stack gap-12" style={{ width: 380 }}>
+            <div className="stack gap-12 sub-card__side">
               <p className="price c-gold">{cad(q.total)} / month</p>
               <div className="lines">
                 <div className="line"><span>Plan</span><strong>{money(q.subtotal)}</strong></div>
@@ -229,7 +229,7 @@ export default function Account() {
       <section className="section" style={{ paddingTop: 40 }}>
         <div className="container">
           <div className="section-intro"><h2 className="h2">Your orders</h2></div>
-          <Glass className="row" style={{ justifyContent: 'space-between', padding: '24px 28px' }}>
+          <Glass className="row order-row">
             <div className="stack gap-8"><span className="h3">The Wolves of War</span><span className="small muted">December 2026 - {member.order}</span></div>
             <div className="row gap-32">
               <div className="stack" style={{ textAlign: 'right' }}><span className="price c-gold" style={{ fontSize: 24 }}>{cad(paidQuote(member).total)}</span><span className="small c-cyan">Paid - Preparing</span></div>

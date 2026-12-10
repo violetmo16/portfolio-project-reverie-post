@@ -151,7 +151,7 @@ export default function Home() {
 
       <section className="section" style={{ paddingTop: 40 }}>
         <Glow color="gold" style={{ left: -127, top: 120, width: 529, height: 438 }} />
-        <div className="container" style={{ display: 'grid', gridTemplateColumns: '1fr 480px', gap: 64, alignItems: 'center' }}>
+        <div className="container split">
           <div className="stack gap-16">
             <h2 className="h3" style={{ fontSize: 28, lineHeight: '38px' }}>A glimpse of the next chapter</h2>
             {/* Copy fix: Figma said "December's pick" with a different synopsis; January's reveal is The Iron Garden Sutra. */}

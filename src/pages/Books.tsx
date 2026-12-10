@@ -103,10 +103,10 @@ export default function Books() {
             <h2 className="h2">The worlds behind us</h2>
             <p className="body">Three recent selections, three very different adventures. Explore the stories that have travelled with us.</p>
           </div>
-          <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 32 }}>
-            <div className="row gap-16" style={{ alignItems: 'flex-end' }}>
+          <div className="row filters-bar">
+            <div className="row gap-16 filters">
               <Field label="Genre" htmlFor="f-genre" className="filter">
-                <select id="f-genre" className="input" value={genre} onChange={(e) => setGenre(e.target.value)} style={{ width: 260 }}>
+                <select id="f-genre" className="input" value={genre} onChange={(e) => setGenre(e.target.value)}>
                   <option value="all">All genres</option>
                   {([['epic', 'Epic & political fantasy'], ['sf', 'Science fiction'], ['science-fantasy', 'Science fantasy'], ['mystery', 'Fantasy mysteries & more']] as const).map(([id, name]) => {
                     const n = PAST_PICKS.filter((b) => b.genre === id).length;
@@ -115,7 +115,7 @@ export default function Books() {
                 </select>
               </Field>
               <Field label="Month / year" htmlFor="f-date" className="filter">
-                <select id="f-date" className="input" value={date} onChange={(e) => setDate(e.target.value)} style={{ width: 260 }}>
+                <select id="f-date" className="input" value={date} onChange={(e) => setDate(e.target.value)}>
                   <option value="all">All dates</option>
                   <option value="2026-11">November 2026</option>
                   <option value="2026-10">October 2026</option>

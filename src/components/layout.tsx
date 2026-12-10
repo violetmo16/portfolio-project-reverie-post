@@ -41,6 +41,70 @@ function AccountMenu() {
   );
 }
 
+/** Tablet/phone navigation: a Menu button that opens a glass sheet under the header. */
+function MobileMenu() {
+  const { signOut } = useDemo();
+  const member = useMember();
+  const { openLogin, toast } = useUi();
+  const navigate = useNavigate();
+  const { pathname, hash } = useLocation();
+  const [open, setOpen] = useState(false);
+  const btnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => { setOpen(false); }, [pathname, hash]);
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); btnRef.current?.focus(); } };
+    document.addEventListener('keydown', esc);
+    document.body.classList.add('menu-open');
+    return () => { document.removeEventListener('keydown', esc); document.body.classList.remove('menu-open'); };
+  }, [open]);
+
+  const first = member?.details.first || 'Reader';
+  return (
+    <div className="mobile-menu">
+      <button ref={btnRef} type="button" className="mobile-menu__btn" aria-expanded={open} aria-controls="mobile-menu-sheet" onClick={() => setOpen(!open)}>
+        {open ? 'Close' : 'Menu'}
+        <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true">
+          {open
+            ? <path d="m3 1 12 12M15 1 3 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            : <path d="M1 1h16M1 7h16M1 13h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />}
+        </svg>
+      </button>
+      {open && (
+        <>
+          <div className="mobile-menu__backdrop" onClick={() => setOpen(false)} />
+          <div className="mobile-menu__sheet" id="mobile-menu-sheet">
+            <nav aria-label="Main" className="mobile-menu__nav">
+              <NavLink to="/" end>Home</NavLink>
+              <NavLink to="/books">Our Books</NavLink>
+              <NavLink to="/plans">Our Plans</NavLink>
+              {member && <NavLink to="/account" end>My Subscription</NavLink>}
+            </nav>
+            <div className="mobile-menu__foot">
+              {member ? (
+                <>
+                  <div className="mobile-menu__who">
+                    <img className="avatar avatar--photo" src={first === 'Maya' ? '/assets/avatar-maya.webp' : '/assets/avatar-member.webp'} alt="" />
+                    <span className="stack"><strong>{first}’s account</strong><span className="small muted">{member.details.email || 'Demo account for this browser session'}</span></span>
+                  </div>
+                  <Link className="link" to="/account#details">Account details</Link>
+                  <button type="button" className="link" onClick={() => { setOpen(false); signOut(); navigate('/'); toast('You’re signed out. See you next chapter.'); }}>Sign out</button>
+                </>
+              ) : (
+                <>
+                  <Btn to="/plans" block onClick={() => setOpen(false)}>Subscribe now</Btn>
+                  <button type="button" className="btn btn--secondary btn--block" onClick={() => { setOpen(false); openLogin(); }}>Sign in</button>
+                </>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 export const CHECKOUT_STEPS = ['Details', 'Payment', 'Confirmed'];
 // Same colour order as the December box milestones on My Subscription.
 export const STEP_COLORS = ['gold', 'cyan', 'violet'] as const;
@@ -59,14 +123,14 @@ export function SiteHeader() {
           <ol className="steps" aria-label="Checkout progress">
             {CHECKOUT_STEPS.map((s, i) => (
               <li key={s} className={`step--${STEP_COLORS[i]} ${i < current ? 'done' : i === current ? 'current' : ''}`} aria-current={i === current ? 'step' : undefined}>
-                <span className="num">{i + 1}</span>{s}{i < current && <span className="sr-only"> (completed)</span>}
+                <span className="num">{i + 1}</span><span className="steps__label">{s}</span>{i < current && <span className="sr-only"> (completed)</span>}
               </li>
             ))}
           </ol>
           <div className="header-actions">
             {current === 0
-              ? <Link className="back-link" to="/plans">← Back to plans</Link>
-              : <Link className="back-link" to="/subscribe">← Back to details</Link>}
+              ? <Link className="back-link" to="/plans"><span>← Back<span className="back-link__more"> to plans</span></span></Link>
+              : <Link className="back-link" to="/subscribe"><span>← Back<span className="back-link__more"> to details</span></span></Link>}
           </div>
         </div>
       </header>
@@ -93,6 +157,7 @@ export function SiteHeader() {
             </>
           )}
         </div>
+        <MobileMenu />
       </div>
     </header>
   );
@@ -166,7 +231,7 @@ export function ClosingCTA({ title, text, children }: { title: string; text: Rea
       <Glass lights="pink-cyan" pad="l" className="container closing">
         <h2 className="h2">{title}</h2>
         <p className="body muted">{text}</p>
-        <div className="row gap-16" style={{ justifyContent: 'center' }}>{children}</div>
+        <div className="row gap-16 btn-row" style={{ justifyContent: 'center' }}>{children}</div>
       </Glass>
     </section>
   );

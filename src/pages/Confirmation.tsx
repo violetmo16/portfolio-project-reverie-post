@@ -27,7 +27,7 @@ export default function Confirmation() {
             {/* Completes the Details > Payment > Confirmed progress shown in the checkout header */}
             <ol className="steps steps--inline" aria-label="Checkout progress">
               {CHECKOUT_STEPS.map((s, i) => (
-                <li key={s} className={`step--${STEP_COLORS[i]} done`} aria-current={i === 2 ? 'step' : undefined}><span className="num">{i + 1}</span>{s}<span className="sr-only"> (completed)</span></li>
+                <li key={s} className={`step--${STEP_COLORS[i]} done`} aria-current={i === 2 ? 'step' : undefined}><span className="num">{i + 1}</span><span className="steps__label">{s}</span><span className="sr-only"> (completed)</span></li>
               ))}
             </ol>
             <h2 className="h2">You’re one of our fellow travellers now.</h2>
