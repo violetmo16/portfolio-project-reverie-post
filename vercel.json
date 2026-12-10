@@ -1,1 +1,12 @@
-{ "rewrites": [{ "source": "/landing/(.*)", "destination": "/landing/index.html" }, { "source": "/(.*)", "destination": "/index.html" }] }
+{
+  "framework": "vite",
+  "redirects": [
+    {
+      "source": "/landing(/.*)?",
+      "has": [{ "type": "host", "value": "reverie-post-demo.vercel.app" }],
+      "destination": "https://reverie-post-landing.vercel.app/",
+      "permanent": false
+    }
+  ],
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}

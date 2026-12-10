@@ -19,7 +19,7 @@ export interface Scene {
 
 /** Bump when the art is re-exported, so browsers don't keep an old cached copy (also in landing/index.html). */
 const V = 2;
-const L = (scene: number, n: string, depth: number, fx?: Layer['fx']): Layer => ({ file: `/landing/s${scene}/${n}.webp?v=${V}`, depth, fx });
+const L = (scene: number, n: string, depth: number, fx?: Layer['fx']): Layer => ({ file: `/s${scene}/${n}.webp?v=${V}`, depth, fx });
 
 export const SCENES: Scene[] = [
   {

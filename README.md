@@ -25,21 +25,34 @@ The full subscription journey, desktop-first (1280px and up) with a responsive l
 - **Manage:** My Subscription, where members can skip or unskip a month, change plan, cancel, and follow their box.
 - Supporting pages: FAQ, Policies, Contact and About, plus a login overlay.
 
-### 2. Scroll landing page (`/landing/`)
+### 2. Scroll landing page
 
-A standalone, fully responsive page for ads and social links. Five layered illustrated scenes play as one continuous vertical camera move with parallax, followed by a short contact form for next steps (not a subscription). It shares the main site's tokens and components, has no animation library (`src/landing/useScrollScenes.ts`), falls back to simple cross-fades for reduced motion, and has optional background music that is off by default.
+A standalone, fully responsive page for ads and social links, deployed on its own address like a real campaign page. Five layered illustrated scenes play as one continuous vertical camera move with parallax, followed by a short contact form for next steps (not a subscription). It shares the main site's tokens and components, has no animation library (`src/landing/useScrollScenes.ts`), falls back to simple cross-fades for reduced motion, and has optional background music that is off by default.
 
 ## Run it locally
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173 (landing page at /landing/)
-npm run build    # static site in dist/
+npm run dev            # main demo at http://localhost:5173
+npm run dev:landing    # landing page at http://localhost:5176 (its links go to the local main demo)
+npm run build          # main demo in dist/
+npm run build:landing  # landing page in dist-landing/ (its links go to the live main demo)
 ```
+
+The two sites live side by side in one repo and share the React code in `src/`:
+
+| | Main demo | Landing page |
+|---|---|---|
+| Entry | `index.html` | `landing/index.html` |
+| Static files | `public/` | `landing/public/` |
+| Code | `src/main.tsx`, `src/pages/` | `landing/main.tsx`, `src/landing/` |
+| Live | https://reverie-post-demo.vercel.app | https://reverie-post-landing.vercel.app |
+
+They're two Vercel projects built from this repo. `npm run deploy` and `npm run deploy:landing` push each to production.
 
 **Demo shortcuts:** "Use sample details" on the forms, "Fill demo login" (elanor@example.com), and the sample card 4242 4242 4242 4242 at checkout. Demo state is kept in sessionStorage for the current tab only; **Reset demo** in the footer starts over.
 
-The optimized assets in `public/` are everything the site needs. The raw source art (layered PNGs, video takes) isn't included in this repository, so `npm run assets` and `npm run assets:landing` only work with those local source folders.
+The optimized assets in `public/` and `landing/public/` are everything the two sites need. The raw source art (layered PNGs, video takes) isn't included in this repository, so `npm run assets` and `npm run assets:landing` only work with those local source folders.
 
 ## Credits
 

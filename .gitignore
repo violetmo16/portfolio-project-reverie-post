@@ -6,3 +6,6 @@ dist
 /Assets/
 /Scroll landing/
 /.impeccable/
+.vercel
+.env*
+dist-landing

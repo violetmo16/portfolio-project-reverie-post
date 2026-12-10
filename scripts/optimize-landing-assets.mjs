@@ -6,7 +6,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const src = path.resolve('Scroll landing/Assets');
-const out = path.resolve('public/landing');
+const out = path.resolve('landing/public');
 let total = 0;
 
 async function save(file, dest, width) {

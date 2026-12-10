@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 /** Optional background music for the landing page only. Off by default, never autoplays,
  *  and the file is not downloaded until a visitor turns it on. */
-const SRC = '/landing/music/the-wandering-knight.mp3';
+const SRC = '/music/the-wandering-knight.mp3';
 const VOLUME = 0.35;
 const FADE_MS = 900;
 

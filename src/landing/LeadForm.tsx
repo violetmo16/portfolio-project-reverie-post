@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import { Field, Glass, Spinner } from '../components/ui';
+import { mainSite } from './mainSite';
 
 interface Lead { first: string; last: string; email: string; phone: string }
 type Errors = Partial<Record<keyof Lead, string>>;
@@ -52,7 +53,7 @@ const LeadForm = forwardRef<HTMLElement>(function LeadForm(_, ref) {
 
   return (
     <section className="lp-form" id="next-steps" ref={ref} aria-labelledby="lp-form-title">
-      <img className="lp-form__bg" src="/landing/form-bg.webp" alt="" loading="lazy" decoding="async" />
+      <img className="lp-form__bg" src="/form-bg.webp" alt="" loading="lazy" decoding="async" />
       <Glass lights="pink-cyan" pad="none" className="lp-form__card glass--lights-out">
         {sent ? (
           <div className="stack gap-20" role="status">
@@ -60,8 +61,8 @@ const LeadForm = forwardRef<HTMLElement>(function LeadForm(_, ref) {
             <p className="body">You’ll receive more information by email shortly: how The Reverie Post works, this month’s pick and the plans to choose from, sent to <strong>{d.email.trim()}</strong>.</p>
             <p className="small muted">Just a reminder: this is a demo, so no email will actually be sent.</p>
             <div className="lp-ctas">
-              <a className="btn btn--primary" href="/plans">See the plans</a>
-              <a className="btn btn--secondary" href="/">Explore The Reverie Post</a>
+              <a className="btn btn--primary" href={mainSite('/plans')}>See the plans</a>
+              <a className="btn btn--secondary" href={mainSite()}>Explore The Reverie Post</a>
             </div>
           </div>
         ) : (
@@ -88,7 +89,7 @@ const LeadForm = forwardRef<HTMLElement>(function LeadForm(_, ref) {
             <button type="submit" className="btn btn--primary btn--block" disabled={sending}>
               {sending ? <><Spinner /> Sending…</> : 'Begin my next chapter'}
             </button>
-            <p className="small muted lp-form__alt">Or wander a little further: <a className="link" href="/">explore The Reverie Post</a>.</p>
+            <p className="small muted lp-form__alt">Or wander a little further: <a className="link" href={mainSite()}>explore The Reverie Post</a>.</p>
           </form>
         )}
       </Glass>

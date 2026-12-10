@@ -2,6 +2,6 @@
   "version": "0.0.1",
   "configurations": [
     { "name": "reverie-dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 5173 },
-    { "name": "reverie-landing-dev", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "--port", "5176", "--strictPort"], "port": 5176 }
+    { "name": "reverie-landing-dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:landing", "--", "--strictPort"], "port": 5176 }
   ]
 }

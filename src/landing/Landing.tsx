@@ -3,6 +3,7 @@ import { SCENES, PINNED } from './scenes';
 import { useScrollScenes } from './useScrollScenes';
 import LeadForm from './LeadForm';
 import MusicToggle from './MusicToggle';
+import { mainSite } from './mainSite';
 
 export default function Landing() {
   const track = useRef<HTMLDivElement>(null);
@@ -21,7 +22,7 @@ export default function Landing() {
       <main>
         <div className="lp-track" ref={track} style={{ ['--pinned' as string]: PINNED }}>
           <div className="lp-stage" ref={stage}>
-            <a className="logo lp-logo" href="/">The Reverie Post</a>
+            <a className="logo lp-logo" href={mainSite()}>The Reverie Post</a>
 
             {SCENES.map((s, i) => (
               <div key={s.id} className="lp-scene" data-scene={s.id} style={{ zIndex: i + 1, ['--focus' as string]: s.focus }} aria-hidden="true">
@@ -47,7 +48,7 @@ export default function Landing() {
                 {i === SCENES.length - 1 && (
                   <div className="lp-ctas">
                     <button type="button" className="btn btn--primary" onClick={toForm}>Begin my next chapter</button>
-                    <a className="btn btn--secondary" href="/">Explore The Reverie Post</a>
+                    <a className="btn btn--secondary" href={mainSite()}>Explore The Reverie Post</a>
                   </div>
                 )}
               </section>
@@ -81,7 +82,7 @@ export default function Landing() {
       </main>
       <footer className="lp-footer">
         <p>The Reverie Post is a portfolio prototype. No real subscriptions, payments or emails. Music: “The Wandering Knight” by kaazoom via <a href="https://pixabay.com/music/modern-classical-the-wandering-knight-medieval-fantasy-music-501485/" target="_blank" rel="noopener noreferrer">Pixabay</a>.</p>
-        <a href="/">Visit the full demo site</a>
+        <a href={mainSite()}>Visit the full demo site</a>
       </footer>
     </>
   );

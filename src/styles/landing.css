@@ -1,4 +1,4 @@
-/* Scroll landing page (/landing/). Builds on tokens.css, base.css and components.css. */
+/* Scroll landing page (its own site, see landing/). Builds on tokens.css, base.css and components.css. */
 
 /* The main site is desktop-only; this page is responsive. */
 body.landing-body { min-width: 0; }
