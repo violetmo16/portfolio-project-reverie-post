@@ -1,0 +1,183 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useDemo, useMember } from '../state/demo';
+import { useUi } from '../state/ui';
+import { Btn, Glass } from './ui';
+
+function AccountMenu() {
+  const { signOut } = useDemo();
+  const member = useMember()!;
+  const navigate = useNavigate();
+  const { toast } = useUi();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); btnRef.current?.focus(); } };
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  const first = member.details.first || 'Reader';
+  return (
+    <div className="account-menu" ref={ref}>
+      <button ref={btnRef} type="button" className="account-menu__btn" aria-expanded={open} aria-controls="account-menu-list" onClick={() => setOpen(!open)}>
+        {/* Maya (the demo member) gets her portrait; anyone else gets the shared member icon */}
+        <img className="avatar avatar--photo" src={first === 'Maya' ? '/assets/avatar-maya.webp' : '/assets/avatar-member.webp'} alt="" />
+        {first}’s account
+        <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5" stroke="currentColor" strokeWidth="2" fill="none" /></svg>
+      </button>
+      {open && (
+        <div className="account-menu__list" id="account-menu-list">
+          <div className="account-menu__meta">{member.details.email || 'Demo account for this browser session'}</div>
+          <Link to="/account" onClick={() => setOpen(false)}>My Subscription</Link>
+          <Link to="/account#details" onClick={() => setOpen(false)}>Account details</Link>
+          <button type="button" onClick={() => { setOpen(false); signOut(); navigate('/'); toast('You’re signed out. See you next chapter.'); }}>Sign out</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export const CHECKOUT_STEPS = ['Details', 'Payment', 'Confirmed'];
+// Same colour order as the December box milestones on My Subscription.
+export const STEP_COLORS = ['gold', 'cyan', 'violet'] as const;
+
+export function SiteHeader() {
+  const { pathname } = useLocation();
+  const member = useMember();
+  const { openLogin } = useUi();
+
+  if (pathname === '/subscribe' || pathname === '/checkout') {
+    const current = pathname === '/subscribe' ? 0 : 1;
+    return (
+      <header className="site-header">
+        <div className="site-header__inner">
+          <Link to="/" className="logo">The Reverie Post</Link>
+          <ol className="steps" aria-label="Checkout progress">
+            {CHECKOUT_STEPS.map((s, i) => (
+              <li key={s} className={`step--${STEP_COLORS[i]} ${i < current ? 'done' : i === current ? 'current' : ''}`} aria-current={i === current ? 'step' : undefined}>
+                <span className="num">{i + 1}</span>{s}{i < current && <span className="sr-only"> (completed)</span>}
+              </li>
+            ))}
+          </ol>
+          <div className="header-actions">
+            {current === 0
+              ? <Link className="back-link" to="/plans">← Back to plans</Link>
+              : <Link className="back-link" to="/subscribe">← Back to details</Link>}
+          </div>
+        </div>
+      </header>
+    );
+  }
+
+  return (
+    <header className="site-header">
+      <div className="site-header__inner">
+        <Link to="/" className="logo">The Reverie Post</Link>
+        <nav className="nav" aria-label="Main">
+          <NavLink to="/" end>Home</NavLink>
+          <NavLink to="/books">Our Books</NavLink>
+          <NavLink to="/plans">Our Plans</NavLink>
+          {member && <NavLink to="/account">My Subscription</NavLink>}
+        </nav>
+        <div className="header-actions">
+          {member ? (
+            <AccountMenu />
+          ) : (
+            <>
+              <button type="button" className="link" onClick={() => openLogin()}>Sign in</button>
+              <Btn to="/plans">Subscribe now</Btn>
+            </>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export function SiteFooter() {
+  const { reset } = useDemo();
+  const { toast } = useUi();
+  const navigate = useNavigate();
+  return (
+    <footer className="site-footer">
+      <div className="site-footer__inner">
+        <div className="stack gap-16">
+          <span className="logo">The Reverie Post</span>
+          <p className="small muted" style={{ maxWidth: 360 }}>Good stories. Good company. No unnecessary commitments.</p>
+          <p className="small muted" style={{ marginTop: 16 }}>Montréal, Québec, Canada</p>
+        </div>
+        <div>
+          <h3 className="footer-title">Explore</h3>
+          <ul>
+            <li><Link to="/about">About us</Link></li>
+            <li><Link to="/books">Our Books</Link></li>
+            <li><Link to="/plans">Our Plans</Link></li>
+            <li><Link to="/faq">FAQ</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h3 className="footer-title">Your subscription</h3>
+          <ul>
+            <li><Link to="/policies#shipping">Shipping &amp; delivery</Link></li>
+            <li><Link to="/policies#skip-cancel">Skip &amp; cancel policy</Link></li>
+            <li><Link to="/policies#damaged-refunds">Damaged items &amp; refunds</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h3 className="footer-title">Here to help</h3>
+          <ul>
+            <li><Link to="/contact">Contact support</Link></li>
+            <li><Link to="/policies#terms">Terms &amp; privacy</Link></li>
+          </ul>
+        </div>
+      </div>
+      <div className="footer-note">
+        <span>Portfolio concept. Prices, dates, members and payments are simulated. No real payment is collected.</span>
+        <button type="button" className="link" onClick={() => { reset(); navigate('/'); window.scrollTo(0, 0); toast('Demo reset. Every flow is back to the start.'); }}>
+          Reset demo
+        </button>
+      </div>
+    </footer>
+  );
+}
+
+interface HeroProps { img: string; title: ReactNode; text: ReactNode; meta?: ReactNode; position?: string; }
+
+export function PageHero({ img, title, text, meta, position }: HeroProps) {
+  return (
+    <section className="page-hero">
+      <img className="page-hero__img" src={img} alt="" style={position ? { objectPosition: position } : undefined} />
+      <div className="hero-panel reveal">
+        <h1 className="h1">{title}</h1>
+        <p className="body-l">{text}</p>
+        {meta && <p className="small">{meta}</p>}
+      </div>
+    </section>
+  );
+}
+
+export function ClosingCTA({ title, text, children }: { title: string; text: ReactNode; children: ReactNode }) {
+  return (
+    <section className="section">
+      <Glass lights="pink-cyan" pad="l" className="container closing">
+        <h2 className="h2">{title}</h2>
+        <p className="body muted">{text}</p>
+        <div className="row gap-16" style={{ justifyContent: 'center' }}>{children}</div>
+      </Glass>
+    </section>
+  );
+}
+
+export function SupportCTA({ title = 'Still have questions?', text = 'Need a hand choosing a plan or getting started? We’re here to help you find your next adventure.' }: { title?: string; text?: string }) {
+  return (
+    <ClosingCTA title={title} text={text}>
+      <Btn to="/contact">Contact support</Btn>
+      <Btn variant="secondary" to="/policies#shipping">Shipping &amp; returns</Btn>
+      <Btn variant="secondary" to="/policies#skip-cancel">Skip &amp; cancellation policy</Btn>
+    </ClosingCTA>
+  );
+}

@@ -1,0 +1,35 @@
+/* Design tokens — mirrored from the Figma variables and Branding page */
+:root {
+  --rp-indigo-950: #080b2d;
+  --rp-indigo-900: #17204b;
+  --rp-gold-400: #ffd166;
+  --rp-cyan-400: #45b4ff; /* Azure (was cyan #08e2f9) */
+  --rp-cyan-200: #a8daff; /* light Azure for small tertiary text (was #8ff3fd) */
+  --rp-violet-500: #8854ff;
+  --rp-violet-300: #a58bff;
+  --rp-pink-400: #ff65c8;
+  --rp-lavender-50: #f5f3ff;
+  --rp-lavender-200: #bac4e7;
+  --rp-footer: #1a2150;
+  --rp-danger: #ff8a9b;
+  --rp-success: #6ef2b4;
+
+  --glass-fill: rgba(23, 32, 75, 0.6);
+  --glass-fill-strong: rgba(23, 32, 75, 0.85);
+  --glass-hero: rgba(23, 32, 75, 0.55);
+  --glass-blur: 12px;
+  --glass-border: 1px solid var(--rp-violet-500);
+  --shadow-card: 0 16px 40px rgba(0, 0, 0, 0.25);
+
+  --font-display: 'Audiowide', system-ui, sans-serif;
+  --font-body: 'Source Sans 3', system-ui, sans-serif;
+
+  --radius-sm: 12px;
+  --radius-lg: 24px;
+  --page-pad: clamp(32px, 5vw, 72px);
+  --section-y: clamp(56px, 5.6vw, 80px);
+  --container: 1296px;
+  --btn-h: 56px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
