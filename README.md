@@ -1,27 +1,46 @@
-# The Reverie Post — prototype
+# The Reverie Post
 
-Coded, clickable prototype of the Reverie Post case study. Designed desktop-first (1280px+), with a responsive layer for tablets and phones in `src/styles/responsive.css` (breakpoints at 1100, 900 and 760px; desktop layouts are untouched).
+A coded, clickable prototype for a fictional Canadian book subscription, built as a portfolio case study. Each month, The Reverie Post delivers one curated fantasy or science fiction hardcover, with optional extras depending on the plan.
+
+## Context
+
+The project explores how a subscription can keep a sense of discovery while making practical decisions easy. Early research and persona work surfaced recurring worries with book boxes: surprise shipping costs, uncertain delivery dates, long commitments, unwanted merchandise and little information about edition quality. The design answers these with clear plan comparisons, a shipping and tax estimate before checkout, advance book reveals, and self-service controls to skip a month, change plan or cancel.
+
+Everything is simulated. Book titles are real, but cover art is concept artwork, and prices, dates, the demo member (Elanor Vale) and payments are examples. No real payments, subscriptions or emails are processed.
+
+## From Figma to code
+
+The design was created in Figma first: wireframes, then a high-fidelity version with a branding page, a shared component library and seven desktop screens (Homepage, Our Plans, Our Books, Subscribe, Checkout, Confirmation and My Subscription), plus a login overlay and a five-scene parallax landing concept.
+
+Those files were then translated into this React + TypeScript + Vite build. The visual system carries over directly: dark indigo with translucent glass surfaces, cyan, violet, pink and gold accents, Audiowide for headings and Source Sans 3 for body text, a 12-column grid, and gold for primary actions. Design tokens live in `src/styles/tokens.css`. The illustrations were exported from the design files and optimized to WebP for the web, and the homepage hero is a looping video.
+
+## The two sections
+
+### 1. Main website (`/`)
+
+The full subscription journey, desktop-first (1280px and up) with a responsive layer for tablets and phones:
+
+- **Discover:** Homepage, Our Books (current pick, next reveal, filterable archive) and Our Plans (plan comparison and shipping estimator).
+- **Subscribe:** details, then checkout with a locked demo card, then confirmation.
+- **Manage:** My Subscription, where members can skip or unskip a month, change plan, cancel, and follow their box.
+- Supporting pages: FAQ, Policies, Contact and About, plus a login overlay.
+
+### 2. Scroll landing page (`/landing/`)
+
+A standalone, fully responsive page for ads and social links. Five layered illustrated scenes play as one continuous vertical camera move with parallax, followed by a short contact form for next steps (not a subscription). It shares the main site's tokens and components, has no animation library (`src/landing/useScrollScenes.ts`), falls back to simple cross-fades for reduced motion, and has optional background music that is off by default.
+
+## Run it locally
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
+npm run dev      # http://localhost:5173 (landing page at /landing/)
 npm run build    # static site in dist/
-npm run assets   # re-export Assets/*.png to public/assets/*.webp
 ```
 
-- Demo state (plan, skips, cancel, sign-in) is saved in sessionStorage for the current tab only. For visitors other than the fictional Maya, only the first name (and province, for prices) is stored; other details are kept in memory and cleared on refresh. Card fields are locked to the sample card. Use **Reset demo** in the footer to start over.
-- Demo login: maya@example.com (the "Fill demo login" button fills it in). Checkout only accepts the sample card 4242 4242 4242 4242.
-- Hero video: `public/video/hero-loop.{webm,mp4}` is built from `Assets/video-homepage-header.mp4`: source frames 92–101 (a sudden lurch in the figure's motion) are slowed 2× with motion interpolation, then frames 39–139 are looped with a 16-frame eased crossfade at a point where the pose matches; `public/assets/hero-poster.webp` is its first frame.
-- FAQ, Policies, Contact and About link to a "coming next" placeholder (Stage 2).
+**Demo shortcuts:** "Use sample details" on the forms, "Fill demo login" (elanor@example.com), and the sample card 4242 4242 4242 4242 at checkout. Demo state is kept in sessionStorage for the current tab only; **Reset demo** in the footer starts over.
 
-## Scroll landing page (`/landing/`)
+The optimized assets in `public/` are everything the site needs. The raw source art (layered PNGs, video takes) isn't included in this repository, so `npm run assets` and `npm run assets:landing` only work with those local source folders.
 
-A standalone, responsive, scroll-driven page for ads and social links (`landing/index.html`, `src/landing/`, `src/styles/landing.css`). It shares the main site's tokens, glass hero panel and form styles. Five layered scenes play as one vertical camera move, then a short contact form (not a subscription; no payment).
+## Credits
 
-```bash
-npm run assets:landing   # re-export "Scroll landing/Assets" layers to public/landing/*.webp
-```
-
-- Scene data (copy, layer depths, focal points, card placement) lives in `src/landing/scenes.ts`; the scroll engine is `src/landing/useScrollScenes.ts` (no animation library).
-- With reduced motion, scenes cross-fade without parallax.
-- Optional background music (off by default, landing only): put the Pixabay MP3 of “The Wandering Knight” by kaazoom (filename containing `wandering-knight`) in `Scroll landing/Assets/` and run `npm run assets:landing`; it is copied to `public/landing/music/`. Pixabay Content License: commercial use, no attribution required (credited in the footer anyway); don't offer the raw file as a download.
+Music on the landing page: "The Wandering Knight" by kaazoom via [Pixabay](https://pixabay.com/music/modern-classical-the-wandering-knight-medieval-fantasy-music-501485/) (Pixabay Content License).

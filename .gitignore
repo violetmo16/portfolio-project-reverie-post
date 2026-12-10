@@ -1,3 +1,8 @@
 node_modules
 dist
 .DS_Store
+
+# Raw source art and tooling caches stay local; the site only needs public/
+/Assets/
+/Scroll landing/
+/.impeccable/
