@@ -91,6 +91,9 @@ h1, h2, h3, h4 { margin: 0; font-weight: 400; }
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
   overflow: hidden;
+  /* clip, not hidden: the glows overflow the card, and a hidden box can still be scrolled
+     (e.g. by focus moving to a button inside), which shifts the content up. */
+  overflow: clip;
 }
 .glass > * { position: relative; z-index: 1; }
 .glass--pad { padding: 28px; }
