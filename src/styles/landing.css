@@ -1,0 +1,134 @@
+/* Scroll landing page (/landing/). Builds on tokens.css, base.css and components.css. */
+
+/* The main site is desktop-only; this page is responsive. */
+body.landing-body { min-width: 0; }
+html:has(body.landing-body) { scroll-behavior: smooth; }
+
+.lp-skip {
+  position: fixed; left: 16px; top: -60px; z-index: 60; padding: 10px 16px; border-radius: 12px;
+  background: var(--rp-gold-400); color: var(--rp-indigo-950); font-weight: 600; text-decoration: none;
+}
+.lp-skip:focus { top: 16px; }
+
+/* ---------- Pinned stage ---------- */
+.lp-track { position: relative; height: calc((var(--pinned) + 1) * 100svh); }
+.lp-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--rp-indigo-950); }
+
+.lp-logo { position: absolute; z-index: 30; left: var(--page-pad); top: 28px; text-shadow: 0 2px 12px rgba(8, 11, 45, 0.8); }
+.lp-stage::before { /* darker band behind the wordmark, as on the main site's heroes */
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 140px; z-index: 25; pointer-events: none;
+  background: linear-gradient(180deg, rgba(8, 11, 45, 0.6) 0%, rgba(8, 11, 45, 0.3) 55%, rgba(8, 11, 45, 0) 100%);
+}
+
+.lp-scene { position: absolute; inset: 0; visibility: hidden; }
+/* The art plane always covers the stage, keeps the 1440×1024 ratio with a little overscan for
+   movement, and is anchored on the scene's focal point when the screen is narrower than the art. */
+.lp-plane {
+  position: absolute; top: 50%; left: calc(var(--focus) * 100%);
+  translate: calc(var(--focus) * -100%) -50%;
+  aspect-ratio: 1440 / 1024;
+  height: max(110%, calc(100vw / 1.40625 * 1.06));
+}
+.lp-layer { position: absolute; inset: 0; will-change: transform; transform-origin: 50% 100%; }
+.lp-layer img { width: 100%; height: 100%; user-select: none; }
+.lp-endfade {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 45%; z-index: 10; opacity: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(8, 11, 45, 0) 0%, rgba(8, 11, 45, 0.7) 55%, var(--rp-indigo-950) 100%);
+}
+.lp-shade { position: absolute; inset: 0; background: var(--rp-indigo-950); opacity: 0; pointer-events: none; }
+
+/* Living details: the campfire breathes, the star trail twinkles. */
+.lp-fire {
+  position: absolute; left: 72.5%; top: 61%; width: 16%; height: 20%; translate: -50% -50%;
+  border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 170, 60, 0.55), rgba(255, 120, 40, 0.18) 55%, rgba(255, 120, 40, 0) 100%);
+  mix-blend-mode: screen; animation: lp-flicker 2.6s ease-in-out infinite;
+}
+.lp-stars {
+  position: absolute; left: 40%; top: 14%; width: 40%; height: 14%;
+  background: radial-gradient(closest-side, rgba(255, 209, 102, 0.35), rgba(255, 209, 102, 0) 100%);
+  mix-blend-mode: screen; animation: lp-twinkle 3.4s ease-in-out infinite;
+}
+@keyframes lp-flicker { 0%, 100% { opacity: 0.75; transform: scale(1); } 30% { opacity: 1; transform: scale(1.06); } 55% { opacity: 0.6; transform: scale(0.97); } 80% { opacity: 0.95; transform: scale(1.03); } }
+@keyframes lp-twinkle { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+/* ---------- Story cards: the main site's hero title panel ---------- */
+.lp-card {
+  top: auto; visibility: hidden; will-change: transform, opacity;
+  width: min(620px, 100% - 2 * var(--page-pad)); padding: 32px 44px; gap: 18px;
+}
+.lp-card .h1 { font-size: clamp(36px, 3.4vw, 52px); }
+.lp-card--left { top: 50%; margin-top: -150px; }
+.lp-card--left-high { top: clamp(120px, 16svh, 180px); }
+.lp-card--center-high { top: clamp(120px, 14svh, 160px); left: 50%; margin-left: max(-400px, -50vw + var(--page-pad)); width: min(800px, 100% - 2 * var(--page-pad)); text-align: center; }
+.lp-ctas { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
+
+.lp-hint {
+  position: absolute; z-index: 22; left: 50%; bottom: 28px; translate: -50% 0;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  font-size: 14px; font-weight: 600; color: var(--rp-lavender-50); text-shadow: 0 1px 8px rgba(8, 11, 45, 0.9);
+  pointer-events: none;
+}
+.lp-hint__dot { animation: lp-hint 1.8s var(--ease-in-out) infinite; }
+@keyframes lp-hint { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(9px); opacity: 0; } 100% { transform: translateY(0); opacity: 0; } }
+
+/* ---------- Progress dots ---------- */
+.lp-dots {
+  position: fixed; z-index: 40; right: 24px; top: 50%; translate: 0 -50%;
+  display: flex; flex-direction: column; gap: 6px; padding: 8px 6px; border-radius: 999px;
+  background: rgba(8, 11, 45, 0.45); border: 1px solid rgba(165, 139, 255, 0.35);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.lp-dot { width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; border-radius: 50%; }
+.lp-dot::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: rgba(245, 243, 255, 0.45); transition: transform 0.3s var(--ease-out), background-color 0.3s; }
+.lp-dot:hover::before { background: var(--rp-lavender-50); }
+.lp-dot.is-active::before { background: var(--rp-gold-400); transform: scale(1.4); box-shadow: 0 0 10px rgba(255, 209, 102, 0.6); }
+
+/* ---------- Form ---------- */
+.lp-form {
+  position: relative; min-height: 100svh; overflow: hidden;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: clamp(96px, 12svh, 140px) var(--page-pad) clamp(240px, 30vw, 380px);
+  background: var(--rp-indigo-950);
+}
+.lp-form__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
+.lp-form::before { /* joins the form's sky to the dark rocks at the bottom of the last scene */
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 220px; z-index: 1;
+  background: linear-gradient(180deg, var(--rp-indigo-950) 0%, rgba(8, 11, 45, 0) 100%);
+}
+.lp-form__card { position: relative; z-index: 2; width: min(640px, 100%); padding: 36px 40px 32px; }
+.lp-form__alt { text-align: center; }
+
+.lp-footer {
+  background: var(--rp-footer); padding: 24px var(--page-pad);
+  display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center;
+  font-size: 14px; line-height: 20px; color: var(--rp-lavender-200);
+}
+.lp-footer a { color: var(--rp-cyan-400); font-weight: 600; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 760px) {
+  :root { --page-pad: 16px; }
+  .lp-logo { top: 16px; font-size: 18px; }
+  /* Subjects sit low in every scene, so the cards move to the top, over sky and canopy. */
+  .lp-card, .lp-card--left, .lp-card--left-high, .lp-card--center-high {
+    top: 68px; margin: 0; left: 16px; width: calc(100% - 32px); padding: 20px 22px; gap: 10px; text-align: left;
+  }
+  .lp-card.lp-card--m-bottom { top: auto; bottom: calc(20px + env(safe-area-inset-bottom)); }
+  .lp-card .h1 { font-size: 28px; line-height: 1.25; }
+  .lp-card .body-l { font-size: 17px; line-height: 25px; }
+  .lp-ctas { flex-direction: column; gap: 10px; }
+  .lp-ctas .btn { width: 100%; height: 50px; }
+  .lp-dots { right: 6px; padding: 4px 2px; transition: opacity 0.3s; }
+  .lp-dots.is-form { opacity: 0; pointer-events: none; }
+  .lp-dot { width: 20px; height: 20px; }
+  .lp-hint { bottom: 20px; }
+  .lp-form { padding: 88px 16px 160px; }
+  .lp-form__card { padding: 24px 20px; }
+  .lp-form .form-grid { grid-template-columns: 1fr; }
+  .lp-form .sample-fill { flex-direction: column; align-items: flex-start; gap: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(body.landing-body) { scroll-behavior: auto; }
+  .lp-fire, .lp-stars, .lp-hint__dot { animation: none; }
+}

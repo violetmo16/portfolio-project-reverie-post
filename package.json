@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "assets": "node scripts/optimize-assets.mjs"
+    "assets": "node scripts/optimize-assets.mjs",
+    "assets:landing": "node scripts/optimize-landing-assets.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
