@@ -8,7 +8,7 @@ You are a senior UX reviewer auditing **The Reverie Post**, a portfolio prototyp
 
 ## What the product must do well
 
-From `Context.md` (read it first): readers should always know **which book they'll get, what a box will cost, when it should arrive, and how to skip a month or change their plan**. Research flagged surprise shipping costs, unclear delivery dates, long commitments, unwanted merchandise and thin edition information. Judge every screen against those promises. It is a desktop-only demo (1152 px and wider); do not report missing mobile layouts as defects, but do note anything that breaks between 1152 and 1920 px.
+The design promise: readers should always know **which book they'll get, what a box will cost, when it should arrive, and how to skip a month or change their plan**. Research flagged surprise shipping costs, unclear delivery dates, long commitments, unwanted merchandise and thin edition information. Judge every screen against those promises. It is a desktop-only demo (1152 px and wider); do not report missing mobile layouts as defects, but do note anything that breaks between 1152 and 1920 px.
 
 ## The demo
 

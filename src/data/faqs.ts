@@ -1,4 +1,4 @@
-// Copy from FAQ_Reference.md (December 7, 2026 Figma pass). Concept-site copy, not final policy.
+// FAQ copy from the December 7, 2026 Figma pass. Concept-site copy, not final policy.
 // Answers that pointed to pages this concept doesn't have (individual book pages) were rewritten; keep each answer identical wherever the same question appears.
 export interface Faq { q: string; a: string; }
 
