@@ -172,7 +172,8 @@ export default function Plans() {
         </ClosingCTA>
       ) : (
         <ClosingCTA title="Ready for your next chapter?" text={<>{q.plan.name} - {cad(q.total)} estimated total/month<br />Includes shipping and example tax - Monthly renewal</>}>
-          <Btn to="/subscribe">Continue to subscribe</Btn>
+          {/* Subscribing starts from the total above (plan, province, postal code), so go back up to it. */}
+          <Btn onClick={() => document.getElementById('estimate')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })}>Continue to subscribe</Btn>
         </ClosingCTA>
       )}
     </main>
