@@ -183,7 +183,7 @@ export function SiteFooter() {
         <div className="stack gap-16">
           <span className="logo">The Reverie Post</span>
           <p className="small muted" style={{ maxWidth: 360 }}>Good stories. Good company. No unnecessary commitments.</p>
-          <p className="small muted" style={{ marginTop: 16 }}>Montréal, Québec, Canada</p>
+          <p className="small muted" style={{ marginTop: 16 }}>Ships from Montréal, Québec, Canada</p>
         </div>
         <div>
           <h3 className="footer-title">Explore</h3>

@@ -38,7 +38,6 @@ export default function Books() {
         img="/assets/our-books-header.webp"
         title={<>Stories beyond<br />the familiar</>}
         text="Explore our monthly fantasy and sci-fi selections. Discover this month’s story, glimpse what’s next and revisit the worlds behind us."
-        meta="New worlds every month - Fantasy & sci-fi - Mostly recent releases"
       />
 
       <section className="section" id="december">

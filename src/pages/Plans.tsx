@@ -115,7 +115,6 @@ export default function Plans() {
         img="/assets/our-plans-header.webp"
         title={<>Choose your kind<br />of adventure</>}
         text="One carefully chosen fantasy or sci-fi release every month. Choose just the book or add a little extra magic."
-        meta="Monthly billing - No annual commitment - Prices in CAD"
       />
 
       <section className="section">
@@ -124,7 +123,7 @@ export default function Plans() {
         <div className="container">
           <div className="section-intro">
             <h2 className="h2">Find your reading ritual</h2>
-            <p className="body">The same monthly book in every plan. Shipping and applicable tax are shown before checkout.</p>
+            <p className="body">The same monthly book in every plan with no annual commitment. Shipping and applicable tax are shown before checkout.</p>
           </div>
           <PlanCards showSelected />
           <ComparisonTable />

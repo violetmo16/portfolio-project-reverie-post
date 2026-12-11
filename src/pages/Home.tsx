@@ -116,7 +116,6 @@ export default function Home() {
             {member ? <Btn to="/account">Go to My Subscription</Btn> : <Btn to="/subscribe">Subscribe now</Btn>}
             <Btn variant="secondary" to="/plans">See plans</Btn>
           </div>
-          <p className="small">Thoughtfully curated - Special hardcover editions - Ships from Montréal</p>
         </div>
       </section>
 

@@ -218,8 +218,10 @@
 .page-nav .link { font-size: 18px; line-height: 28px; }
 .anchor { scroll-margin-top: 32px; }
 .policy { display: flex; flex-direction: column; gap: 12px; }
-.policy-list { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 24px; color: var(--rp-lavender-200); }
-.policy-list li::marker { color: var(--rp-cyan-400); }
+.policy-list { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 24px; color: var(--rp-lavender-200); }
+/* Same diamond as the plan cards; hung outside the text so wrapped lines stay aligned */
+.policy-list li { position: relative; padding-left: 22px; }
+.policy-list li::before { content: '✦'; position: absolute; left: 0; color: var(--rp-cyan-400); font-size: 12px; }
 .input--area { height: auto; min-height: 140px; padding: 14px 18px; line-height: 24px; resize: vertical; font: inherit; font-size: 16px; }
 .about-card { display: flex; flex-direction: column; gap: 16px; }
 .about-card .body { max-width: 860px; }

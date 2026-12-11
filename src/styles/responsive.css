@@ -170,7 +170,6 @@
   /* Side by side where they fit (most phones), stacked on the narrowest: leaves more of the scene in view. */
   .home-hero .hero-panel .row { flex-direction: row; flex-wrap: wrap; gap: 12px; }
   .home-hero .hero-panel .row .btn { flex: 1 1 auto; width: auto; padding: 0 20px; }
-  .home-hero .hero-panel > p.small { display: none; } /* "Thoughtfully curated…": desktop only, more scene in view */
 
   .not-found .not-found__panel { width: 100%; margin: 96px var(--page-pad) 32px; }
 
