@@ -50,7 +50,7 @@
 /* ---------- Upcoming ---------- */
 .upcoming-card { position: relative; display: flex; flex-direction: column; }
 .upcoming-card__art { height: 260px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: -56px; position: relative; z-index: 2; }
-.upcoming-card__art img { max-height: 100%; width: auto; filter: drop-shadow(0 14px 24px rgba(8, 11, 45, 0.6)); }
+.upcoming-card__art img { height: calc(100% * var(--art-scale, 1)); max-height: none; width: auto; transform: translateY(var(--art-drop, 0%)); filter: drop-shadow(0 14px 24px rgba(8, 11, 45, 0.6)); }
 .upcoming-card .glass { padding: 72px 24px 24px; display: flex; flex-direction: column; gap: 6px; flex: 1; border-radius: 24px; background: rgba(23, 32, 75, 0.28); border-color: rgba(136, 84, 255, 0.28); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.1); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .upcoming-card--locked .upcoming-card__art img { filter: drop-shadow(0 14px 24px rgba(8, 11, 45, 0.6)) saturate(0.85); }
 

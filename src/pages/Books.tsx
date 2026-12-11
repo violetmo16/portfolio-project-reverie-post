@@ -7,10 +7,12 @@ import { CURRENT_PICK, PAST_PICKS } from '../data/books';
 import { BOOKS_NOTES } from '../data/faqs';
 import { useMember } from '../state/demo';
 
-const UPCOMING = [
+// The teaser files carry more transparent margin than January's cover, so they are drawn larger
+// (scale) and nudged down (drop, % of the image's own height) to match its visible size and baseline.
+const UPCOMING: { img: string; month: string; title: string; lines: string[]; meta: string; meta2?: string; locked: boolean; art?: { scale: number; drop: string } }[] = [
   { img: '/assets/upcoming-pick-the-iron-garden-sutra.webp', month: 'January 2027 - Revealed', title: 'The Iron Garden Sutra', lines: ['A. D. Sui', 'Sci-fi mystery - Philosophical horror'], meta: 'Skip by Dec 30, 11:59 pm ET', meta2: 'Renews Jan 1 - Ships Jan 14–20', locked: false },
-  { img: '/assets/upcoming-pick-february-teaser.webp', month: 'February 2027', title: 'Another world awaits', lines: ['Revealed January 1'], meta: 'Skip by January 30 - Renews February 1', locked: true },
-  { img: '/assets/upcoming-pick-march-teaser.webp', month: 'March 2027', title: 'A story still under wraps', lines: ['Revealed February 1'], meta: 'Skip by February 27 - Renews March 1', locked: true },
+  { img: '/assets/upcoming-pick-february-teaser.webp', month: 'February 2027', title: 'Another world awaits', lines: ['Revealed January 1'], meta: 'Skip by January 30 - Renews February 1', locked: true, art: { scale: 1.32, drop: '16%' } },
+  { img: '/assets/upcoming-pick-march-teaser.webp', month: 'March 2027', title: 'A story still under wraps', lines: ['Revealed February 1'], meta: 'Skip by February 27 - Renews March 1', locked: true, art: { scale: 1.25, drop: '5.5%' } },
 ];
 
 export default function Books() {
@@ -78,7 +80,7 @@ export default function Books() {
           <div className="grid-3">
             {UPCOMING.map((u) => (
               <article key={u.month} className={`upcoming-card${u.locked ? ' upcoming-card--locked' : ''}`}>
-                <div className="upcoming-card__art"><img src={u.img} alt="" loading="lazy" /></div>
+                <div className="upcoming-card__art" style={u.art && { ['--art-scale' as string]: u.art.scale, ['--art-drop' as string]: u.art.drop }}><img src={u.img} alt="" loading="lazy" /></div>
                 <div className="glass">
                   <p className="small c-cyan">{u.month}</p>
                   <h3 className="h3">{u.title}</h3>
