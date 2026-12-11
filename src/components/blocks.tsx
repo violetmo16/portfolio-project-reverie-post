@@ -39,7 +39,6 @@ export function PlanCards({ showSelected = false, onSelected }: { showSelected?:
             <div className="stack gap-12">
               <h3 className="h3">{p.name}</h3>
               <p className="price">${p.price} CAD/month</p>
-              <p className="small muted">{p.blurb}</p>
             </div>
             <ul className="plan-card__features">
               {p.features.map((f) => <li key={f}>{f}</li>)}

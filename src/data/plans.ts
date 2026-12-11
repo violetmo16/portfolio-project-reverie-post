@@ -5,7 +5,6 @@ export interface Plan {
   name: string;
   shortName: string;
   price: number;
-  blurb: string;
   checkoutBlurb: string;
   features: string[];
   checkoutFeatures: string[];
@@ -17,7 +16,6 @@ export const PLANS: Plan[] = [
     name: 'Book Only',
     shortName: 'Book Only',
     price: 49,
-    blurb: 'Our special hardcover, without the extras. The simplest way to subscribe.',
     checkoutBlurb: 'Just the story, no extra merchandise.',
     features: ['Special hardcover edition', 'The same monthly selection', 'Unlimited skips before the deadline'],
     checkoutFeatures: ['Monthly fantasy or sci-fi release', 'Exclusive hardcover edition', 'Unlimited skips before the deadline'],
@@ -27,7 +25,6 @@ export const PLANS: Plan[] = [
     name: 'Book + Audiobook + Art',
     shortName: 'Book + Audio + Art',
     price: 69,
-    blurb: 'The hardcover, a licensed digital audiobook and a personalized art print.',
     checkoutBlurb: 'The story in print and audio, plus a personalized art print.',
     features: ['Everything in Book Only', 'Licensed digital audiobook', 'Personalized art print'],
     checkoutFeatures: ['Monthly fantasy or sci-fi release', 'Licensed digital audiobook', 'Personalized 5 × 7 in art print'],
@@ -37,7 +34,6 @@ export const PLANS: Plan[] = [
     name: 'Deluxe',
     shortName: 'Deluxe',
     price: 89,
-    blurb: 'Everything in the previous plan, plus two or three themed reading accessories or gifts.',
     checkoutBlurb: 'The full experience, with themed extras in every box.',
     features: ['Everything in the previous plan', 'Two or three themed extras', 'Reading accessories or gifts'],
     checkoutFeatures: ['Everything in Book + Audiobook + Art', 'Two or three themed extras', 'Reading accessories or gifts'],
