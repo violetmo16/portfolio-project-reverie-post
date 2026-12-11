@@ -9,7 +9,7 @@ export default function Landing() {
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const form = useRef<HTMLElement>(null);
-  const { active, loaded, goTo } = useScrollScenes(track, stage, form);
+  const { active, goTo } = useScrollScenes(track, stage, form);
 
   const toForm = () => {
     goTo(SCENES.length);
@@ -24,20 +24,7 @@ export default function Landing() {
           <div className="lp-stage" ref={stage}>
             <a className="logo lp-logo" href={mainSite()}>The Reverie Post</a>
 
-            {SCENES.map((s, i) => (
-              <div key={s.id} className="lp-scene" data-scene={s.id} style={{ zIndex: i + 1, ['--focus' as string]: s.focus }} aria-hidden="true">
-                <div className="lp-plane">
-                  {s.layers.map((l, j) => (
-                    <div key={l.file} className="lp-layer" data-depth={l.depth}>
-                      {i < loaded && <img src={l.file} alt="" decoding="async" draggable={false} />}
-                      {l.fx === 'fire' && <span className="lp-fire" />}
-                      {l.fx === 'stars' && <span className="lp-stars" />}
-                    </div>
-                  ))}
-                </div>
-                <div className="lp-shade" data-shade />
-              </div>
-            ))}
+            <canvas className="lp-art" data-stage-art aria-hidden="true" />
 
             {SCENES.map((s, i) => (
               <section key={s.id} className={`hero-panel lp-card lp-card--${s.card}${s.cardMobile ? ` lp-card--m-${s.cardMobile}` : ''}`} data-card={s.id} aria-labelledby={`h-${s.id}`} style={{ zIndex: 20 }}>
