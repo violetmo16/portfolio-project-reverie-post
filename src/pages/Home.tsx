@@ -7,18 +7,60 @@ import { Accordion, BookCover, Btn, Glass, Glow, PHONE_QUERY, useMediaQuery } fr
 import { useMember } from '../state/demo';
 
 const STEPS = [
-  { title: 'Choose your plan', text: 'Just the book, or a little extra magic. All plans receive the same monthly title.', note: 'Monthly billing. No annual commitment.' },
-  { title: 'Meet your book', text: 'We reveal each selection on the first of the month, before your next renewal.', note: 'Revealed on the first of the month.' },
-  { title: 'Keep it or skip it', text: 'Love the pick? Do nothing. Not for you? Skip online by the displayed deadline, with no fee or limit.', note: 'Unlimited skips before the deadline.' },
-  { title: 'Open a new world', text: 'Your box ships from Montréal during the published dispatch window. Tracking follows when it leaves us.', note: 'Tracking sent when your box leaves us.' },
+  { title: 'Choose your plan', text: 'Just the book, or a little extra magic. Monthly billing, no annual commitment.', note: 'Every plan opens the same door.' },
+  { title: 'Meet your book', text: 'We reveal each selection on the first of the month, before your next renewal.', note: 'The curtain rises on the first.' },
+  { title: 'Keep it or skip it', text: 'Love the pick? Do nothing. Not for you? Skip online by the displayed deadline, with no fee or limit.', note: 'No hard feelings, ever.' },
+  { title: 'Open a new world', text: 'Your box ships from Montréal during the published dispatch window. Tracking follows when it leaves us.', note: 'Your next world, at your door.' },
 ];
 
 const QUOTES = [
-  { name: 'Emily T', text: 'Finally, a selection that feels like my reading list. I skipped a month without having to email anyone.' },
-  { name: 'Charlotte S', text: 'Seeing the shipping cost before checkout made it much easier to decide.' },
-  { name: 'Éloïse D', text: 'I came for the epic fantasy and stayed for the books I would never have picked up on my own.' },
-  { name: 'Chloé F', text: 'Being able to choose just the book means I can build my library without collecting extras I won’t use.' },
+  { name: 'Emily T', place: 'Montréal, Quebec', text: 'Finally, a selection that feels like my reading list. I skipped a month without having to email anyone.' },
+  { name: 'Charlotte S', place: 'Toronto, Ontario', text: 'Seeing the shipping cost before checkout made it much easier to decide.' },
+  { name: 'Éloïse D', place: 'Quebec City, Quebec', text: 'I came for the epic fantasy and stayed for the books I would never have picked up on my own.' },
+  { name: 'Chloé F', place: 'Ottawa, Ontario', text: 'Being able to choose just the book means I can build my library without collecting extras I won’t use.' },
+  { name: 'Marcus L', place: 'Vancouver, British Columbia', text: 'The reveal on the first of the month has become a small ritual in our house.' },
+  { name: 'Priya R', place: 'Calgary, Alberta', text: 'The editions are beautiful. They look like they belong on a shelf, not in a box.' },
+  { name: 'Julien B', place: 'Sherbrooke, Quebec', text: 'I like knowing exactly when my box leaves Montréal. No guessing, no chasing.' },
+  { name: 'Hannah K', place: 'Halifax, Nova Scotia', text: 'Every pick so far has felt like stepping into a different world. I keep recommending it.' },
 ];
+const QUOTE_ROWS = [QUOTES.slice(0, 4), QUOTES.slice(4)];
+
+function Stars() {
+  return (
+    <span className="quote-card__stars" role="img" aria-label="Rated 5 out of 5">
+      {Array.from({ length: 5 }, (_, i) => (
+        <svg key={i} viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z" fill="currentColor" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>
+      ))}
+    </span>
+  );
+}
+
+function QuoteWall() {
+  return (
+    <div className="quote-wall">
+      {QUOTE_ROWS.map((row, r) => (
+        <div key={r} className={`quote-row${r === 1 ? ' quote-row--reverse' : ''}`}>
+          <div className="quote-row__track">
+            {[0, 1].map((copy) => (
+              <ul key={copy} className="quote-row__set" aria-hidden={copy === 1 || undefined}>
+                {row.map((q) => (
+                  <li key={q.name} className="quote-card">
+                    <Stars />
+                    <blockquote>“{q.text}”</blockquote>
+                    <footer>
+                      <span className="quote-card__name">{q.name}</span>
+                      <span className="quote-card__place">{q.place}</span>
+                    </footer>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 const HERO_SOURCES = [
   { src: '/video/hero-loop.webm?v=17', type: 'video/webm' },
@@ -214,19 +256,13 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section">
+      <section className="section section--quotes">
         <Glow color="cyan" style={{ left: 1161, top: -150, width: 560, height: 520 }} />
+        <Glow color="pink" style={{ left: '40%', bottom: -220, width: 900, height: 480, opacity: 0.38 }} />
         <div className="container">
           <div className="section-intro"><h2 className="h2">From the reading room</h2><p className="small muted">Illustrative reader quotes for this concept.</p></div>
-          <div className="grid-2">
-            {QUOTES.map((q) => (
-              <Glass key={q.name} className="quote">
-                <cite>{q.name}</cite>
-                <blockquote>“{q.text}”</blockquote>
-              </Glass>
-            ))}
-          </div>
         </div>
+        <QuoteWall />
       </section>
 
       <section className="section">

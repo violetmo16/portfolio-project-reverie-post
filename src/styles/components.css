@@ -121,10 +121,44 @@
 .faq-group + .faq-group { margin-top: 28px; }
 .faq-group > .eyebrow { margin-bottom: 12px; display: block; }
 
-/* ---------- Testimonials ---------- */
-.quote { display: flex; flex-direction: column; gap: 12px; border-radius: 16px; }
-.quote blockquote { margin: 0; font-size: 18px; line-height: 28px; font-style: italic; }
-.quote cite { font-style: normal; font-size: 14px; font-weight: 600; color: var(--rp-gold-400); }
+/* ---------- Testimonials: two offset rows of rated cards drifting off both edges ---------- */
+.quote-wall {
+  display: flex; flex-direction: column; gap: 24px;
+  margin-inline: calc(-1 * var(--page-pad));
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+}
+.quote-row { overflow: hidden; }
+.quote-row__track { display: flex; width: max-content; animation: quote-drift 70s linear infinite; }
+.quote-row--reverse .quote-row__track { animation-direction: reverse; margin-left: -220px; }
+.quote-wall:hover .quote-row__track, .quote-wall:focus-within .quote-row__track { animation-play-state: paused; }
+.quote-row__set { list-style: none; margin: 0; padding: 0 24px 0 0; display: flex; gap: 24px; }
+@keyframes quote-drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+.quote-card {
+  width: 420px; min-height: 300px; flex-shrink: 0;
+  display: flex; flex-direction: column; gap: 20px;
+  padding: 32px 32px 28px; border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgba(23, 32, 75, 0.72) 0%, rgba(23, 32, 75, 0.5) 100%);
+  border: 1px solid rgba(136, 84, 255, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), var(--shadow-card);
+  backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur));
+  transition: border-color 0.25s ease;
+}
+.quote-card:hover { border-color: var(--rp-violet-500); }
+.quote-card__stars { display: flex; gap: 6px; color: var(--rp-gold-400); }
+.quote-card blockquote { margin: 0; flex: 1; font-size: 19px; line-height: 29px; color: var(--rp-lavender-50); }
+.quote-card footer { display: flex; flex-direction: column; gap: 2px; }
+.quote-card__name { font-size: 17px; line-height: 24px; font-weight: 600; color: var(--rp-lavender-50); }
+.quote-card__place { font-size: 16px; line-height: 24px; color: var(--rp-lavender-200); }
+
+@media (prefers-reduced-motion: reduce) {
+  .quote-row { overflow-x: auto; scrollbar-width: none; }
+  .quote-row__track { animation: none; }
+  .quote-row__set[aria-hidden] { display: none; }
+  .quote-row--reverse .quote-row__track { margin-left: 0; }
+  .quote-wall { margin-inline: 0; }
+}
 
 /* ---------- About / fellow travellers ---------- */
 .about { display: grid; grid-template-columns: 1fr 1.05fr; align-items: center; gap: 40px; padding: 0 48px 0 0; }

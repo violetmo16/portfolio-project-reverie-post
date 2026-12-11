@@ -135,10 +135,10 @@ h1, h2, h3, h4 { margin: 0; font-weight: 400; }
 .btn--tertiary {
   height: 48px; padding: 0 20px;
   background: rgba(69, 180, 255, 0.1);
-  border-color: rgba(69, 180, 255, 0.4);
   color: var(--rp-cyan-200);
+  /* Approved 2026-12-11: no border, the tint alone carries the button */
 }
-.btn--tertiary:hover { background: rgba(69, 180, 255, 0.18); border-color: var(--rp-cyan-400); }
+.btn--tertiary:hover { background: rgba(69, 180, 255, 0.18); }
 .btn--danger { background: transparent; color: var(--rp-danger); border-color: rgba(255, 138, 155, 0.6); }
 .btn--danger:hover { background: rgba(255, 138, 155, 0.1); }
 .btn--block { width: 100%; }

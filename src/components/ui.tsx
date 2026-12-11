@@ -144,7 +144,7 @@ export function Accordion({ items, compact }: { items: Faq[]; compact?: boolean 
                 onClick={() => setOpen(isOpen ? null : i)}
               >
                 <span>{f.q}</span>
-                <span className="acc-hint" aria-hidden="true">{isOpen ? 'Hide details' : 'View details'}</span>
+                <span className="acc-hint" aria-hidden="true">{isOpen ? 'See less' : 'See more'}</span>
               </button>
             </h3>
             <div id={`${base}-${i}`} className="acc-panel" role="region" hidden={!isOpen}>

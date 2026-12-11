@@ -254,3 +254,16 @@
 
   .soon { padding: 140px var(--page-pad) 80px; }
 }
+
+/* Testimonials on phones: no drift, one row of four cards you can swipe */
+@media (max-width: 760px) {
+  .quote-wall { margin-inline: calc(-1 * var(--page-pad)); -webkit-mask-image: none; mask-image: none; }
+  .quote-row--reverse { display: none; }
+  .quote-row { overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--page-pad); scrollbar-width: none; }
+  .quote-row::-webkit-scrollbar { display: none; }
+  .quote-row__track { animation: none; margin-left: 0; }
+  .quote-row__set { padding: 0 var(--page-pad); gap: 16px; }
+  .quote-row__set[aria-hidden] { display: none; }
+  .quote-card { width: min(300px, 80vw); min-height: 240px; padding: 24px 24px 22px; gap: 16px; scroll-snap-align: start; }
+  .quote-card blockquote { font-size: 17px; line-height: 26px; }
+}
