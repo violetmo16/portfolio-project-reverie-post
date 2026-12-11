@@ -107,7 +107,6 @@
 .step-card--violet { border-color: var(--rp-violet-500); }
 .step-card--pink { border-color: var(--rp-pink-400); }
 .step-card.upcoming { border-style: solid; opacity: 0.85; }
-.step-card[aria-current='step'] { box-shadow: 0 0 0 4px rgba(69, 180, 255, 0.14), var(--shadow-card); }
 .step-card .c-violet { color: #a98bff; }
 
 /* ---------- Accordion (approved: Source Sans questions) ---------- */
