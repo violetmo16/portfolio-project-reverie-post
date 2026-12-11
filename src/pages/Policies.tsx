@@ -60,7 +60,6 @@ export default function Policies() {
         position="center 45%"
         title="Our policies"
         text="Shipping, skips, refunds and the fine print, written plainly."
-        meta="Example policies for this concept - December 2026"
       />
 
       <section className="section">

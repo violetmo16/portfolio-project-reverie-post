@@ -211,7 +211,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="footer-note">
-        <span>Portfolio concept. Prices, dates, members and payments are simulated. No real payment is collected.</span>
+        <span>Portfolio concept. Prices, dates, members and payments are simulated. No real payment is collected. - Example for December 2026</span>
         <button type="button" className="link" onClick={() => { reset(); navigate('/'); window.scrollTo(0, 0); toast('Demo reset. Every flow is back to the start.'); }}>
           Reset demo
         </button>

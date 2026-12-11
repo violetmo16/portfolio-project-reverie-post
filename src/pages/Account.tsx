@@ -93,7 +93,6 @@ export default function Account() {
         img="/assets/my-subscription-header.webp"
         title={`Welcome back, ${d.first || 'reader'}.`}
         text="Your reading journey, all in one place. Meet your next book, follow your December box and make the subscription yours."
-        meta={`${active ? 'Active' : 'Cancelled'} - ${planById(member.plan).name}${member.plan !== member.paidPlan ? ' from January' : ''} - Member since ${member.joined} (demo account)`}
       />
 
       <section className="section" id="next">
@@ -154,7 +153,7 @@ export default function Account() {
             <div className="stack gap-12" style={{ flex: 1 }}>
               <span className="h3" style={{ fontSize: 20 }}>Your subscription</span>
               <h2 className="h2">{plan.name}</h2>
-              <p className="body muted">{plan.checkoutBlurb}</p>
+              <p className="body muted">{active ? 'Active' : 'Cancelled'} - Member since {member.joined} (demo account)</p>
               {planChanged && active && (
                 <p className="small c-gold">Changing from {planById(member.paidPlan).name} - applies from your {janSkipped ? 'February' : 'January'} box. Your paid December box is unchanged.</p>
               )}
