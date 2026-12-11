@@ -136,8 +136,9 @@
   .glass--pad-l { padding: 24px 20px; }
   .closing { padding: 40px 20px; }
 
-  /* Heroes: the art gets its own tall band (portrait 9:16 art where we have it),
-     and the card sits below it, overlapping only the faded foot of the image. */
+  /* Heroes: the art gets its own band (portrait 9:16 art where we have it, never taller than the
+     screen). With portrait art the card sits over the foot of the illustration, so the title and
+     button are visible without scrolling; other heroes keep a short band with the card below it. */
   .home-hero, .page-hero { --art-h: min(177.7vw, calc(100svh - 32px)); height: auto; min-height: 0; padding: 0; display: block; }
   .page-hero:not(.page-hero--portrait) { --art-h: 340px; }
   .page-hero:not(.page-hero--portrait) .hero-panel { margin-top: -72px; }
@@ -152,11 +153,24 @@
     margin: -128px var(--page-pad) 0; padding: 20px; gap: 12px;
   }
   .home-hero .hero-panel { gap: 16px; padding: 22px 20px; }
+  /* Portrait heroes fill at most one screen: the art takes whatever height the card leaves (cropping
+     sky off the top, so the subject at the foot of the art stays in view) and the card overlaps it. */
+  .home-hero, .page-hero--portrait { min-height: var(--art-h); display: flex; flex-direction: column; }
+  .page-hero--portrait picture { display: contents; }
+  .page-hero--portrait .page-hero__img, .home-hero__media { flex: 1 1 0; min-height: 160px; height: auto; }
+  .page-hero--portrait::after, .home-hero__fade { inset: 0; height: auto; }
+  .home-hero .hero-panel, .page-hero--portrait .hero-panel { flex: none; margin: -56px var(--page-pad) 16px; }
 
   /* Home: still portrait scene + foreground mountains */
-  .home-hero__media { position: relative; height: var(--art-h); opacity: 0.9; }
-  .home-hero__media img { object-position: center bottom; }
-  .home-hero__overlay { top: calc(var(--art-h) - 31vw); height: auto; }
+  .home-hero__media { position: relative; opacity: 0.9; }
+  .home-hero__media img { object-position: center 72%; } /* the traveller and the path, above the card */
+  /* The mountains (37vw tall) rise 31vw above the foot of the scene; the card overlaps both. */
+  .home-hero__overlay { position: relative; top: auto; flex: none; height: auto; margin-top: -31vw; }
+  .home-hero .hero-panel { margin-top: calc(-6.1vw - 56px); }
+  /* Side by side where they fit (most phones), stacked on the narrowest: leaves more of the scene in view. */
+  .home-hero .hero-panel .row { flex-direction: row; flex-wrap: wrap; gap: 12px; }
+  .home-hero .hero-panel .row .btn { flex: 1 1 auto; width: auto; padding: 0 20px; }
+  .home-hero .hero-panel > p.small { display: none; } /* "Thoughtfully curated…": desktop only, more scene in view */
 
   .not-found .not-found__panel { width: 100%; margin: 96px var(--page-pad) 32px; }
 
