@@ -28,8 +28,9 @@ export function LoginOverlay() {
     setTimeout(() => {
       signIn(who);
       close();
-      navigate(loginRedirect ?? '/account');
-      window.scrollTo(0, 0);
+      // Stay on the page the visitor signed in from; pages for non-members (Subscribe, Checkout)
+      // send members on to My Subscription themselves. Only an explicit redirect moves them.
+      if (loginRedirect) { navigate(loginRedirect); window.scrollTo(0, 0); }
       toast(`Signed in${via} as ${name}.`);
     }, 700);
   };

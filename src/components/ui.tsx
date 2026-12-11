@@ -36,6 +36,8 @@ export function Btn({ variant = 'primary', to, onClick, children, block, small, 
 
 /** Below this width the site switches to phone layouts and portrait hero art (matches responsive.css). */
 export const PHONE_QUERY = '(max-width: 760px)';
+/** How long the old page fades out before the next one is shown (see App in main.tsx). */
+export const PAGE_LEAVE_MS = 220;
 
 export function useMediaQuery(query: string) {
   const [matches, setMatches] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches);
@@ -162,11 +164,11 @@ function useFocusTrap(open: boolean, view: string) {
     el.addEventListener('keydown', onKey);
     return () => {
       el.removeEventListener('keydown', onKey);
-      if (prevFocus?.isConnected) { prevFocus.focus(); return; }
+      if (prevFocus?.isConnected) { prevFocus.focus({ preventScroll: true }); return; }
       // The trigger was replaced while open (e.g. "Skip January" became "Undo skip"): use the page's marked fallback.
       window.setTimeout(() => {
         if (document.activeElement && document.activeElement !== document.body) return;
-        document.querySelector<HTMLElement>('[data-focus-return] button, [data-focus-return] a')?.focus();
+        document.querySelector<HTMLElement>('[data-focus-return] button, [data-focus-return] a')?.focus({ preventScroll: true });
       }, 0);
     };
   }, [open]);

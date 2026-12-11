@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { LoginOverlay } from './components/LoginOverlay';
 import { SiteFooter, SiteHeader } from './components/layout';
+import { PAGE_LEAVE_MS } from './components/ui';
 import About from './pages/About';
 import Account from './pages/Account';
 import Books from './pages/Books';
@@ -37,7 +38,7 @@ const TITLES: Record<string, string> = {
 };
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const LEAVE_MS = 220;
+const LEAVE_MS = PAGE_LEAVE_MS;
 
 function PageTitle({ pathname }: { pathname: string }) {
   useEffect(() => { document.title = TITLES[pathname] ?? 'Page not found · The Reverie Post'; }, [pathname]);

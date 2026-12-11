@@ -2,13 +2,24 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useDemo, useMember } from '../state/demo';
 import { useUi } from '../state/ui';
-import { Btn, Glass, PHONE_QUERY } from './ui';
+import { Btn, Glass, PAGE_LEAVE_MS, PHONE_QUERY } from './ui';
+
+/** Sign out by heading home first: the signed-in page fades out as it was (no flash of its
+ *  signed-out view) and the homepage arrives already signed out. The extra 60 ms lets the
+ *  page swap's own timer, which starts a beat later, run first. */
+function useSignOutHome() {
+  const { signOut } = useDemo();
+  const { toast } = useUi();
+  const navigate = useNavigate();
+  return () => {
+    navigate('/');
+    window.setTimeout(() => { signOut(); toast('You’re signed out. See you next chapter.'); }, PAGE_LEAVE_MS + 60);
+  };
+}
 
 function AccountMenu() {
-  const { signOut } = useDemo();
+  const signOutHome = useSignOutHome();
   const member = useMember()!;
-  const navigate = useNavigate();
-  const { toast } = useUi();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -34,7 +45,7 @@ function AccountMenu() {
           <div className="account-menu__meta">{member.details.email || 'Demo account for this browser session'}</div>
           <Link to="/account" onClick={() => setOpen(false)}>My Subscription</Link>
           <Link to="/account#details" onClick={() => setOpen(false)}>Account details</Link>
-          <button type="button" onClick={() => { setOpen(false); signOut(); navigate('/'); toast('You’re signed out. See you next chapter.'); }}>Sign out</button>
+          <button type="button" onClick={() => { setOpen(false); signOutHome(); }}>Sign out</button>
         </div>
       )}
     </div>
@@ -43,10 +54,9 @@ function AccountMenu() {
 
 /** Tablet/phone navigation: a Menu button that opens a glass sheet under the header. */
 function MobileMenu() {
-  const { signOut } = useDemo();
+  const signOutHome = useSignOutHome();
   const member = useMember();
-  const { openLogin, toast } = useUi();
-  const navigate = useNavigate();
+  const { openLogin } = useUi();
   const { pathname, hash } = useLocation();
   const [open, setOpen] = useState(false);
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -89,7 +99,7 @@ function MobileMenu() {
                     <span className="stack"><strong>{first}’s account</strong><span className="small muted">{member.details.email || 'Demo account for this browser session'}</span></span>
                   </div>
                   <Link className="link" to="/account#details">Account details</Link>
-                  <button type="button" className="link" onClick={() => { setOpen(false); signOut(); navigate('/'); toast('You’re signed out. See you next chapter.'); }}>Sign out</button>
+                  <button type="button" className="link" onClick={() => { setOpen(false); signOutHome(); }}>Sign out</button>
                 </>
               ) : (
                 <>

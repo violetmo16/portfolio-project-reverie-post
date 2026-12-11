@@ -88,7 +88,7 @@ function Estimator() {
           ) : (
             <>
               <Btn onClick={() => navigate('/subscribe')}>Continue to subscribe</Btn>
-              <Btn variant="secondary" onClick={() => openLogin('/account')}>Already a member? Sign in</Btn>
+              <Btn variant="secondary" onClick={() => openLogin()}>Already a member? Sign in</Btn>
             </>
           )}
         </div>
