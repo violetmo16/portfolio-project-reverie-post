@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { SCENES, PINNED } from './scenes';
+import { SCENES, PINNED, HOLD } from './scenes';
 import { useScrollScenes } from './useScrollScenes';
 import LeadForm from './LeadForm';
 import MusicToggle from './MusicToggle';
@@ -65,7 +65,11 @@ export default function Landing() {
           ))}
         </nav>
 
-        <LeadForm ref={form} />
+        {/* The form pauses at the top of the screen for the same scroll distance a scene holds. */}
+        <div className="lp-form-hold" style={{ ['--hold' as string]: HOLD }}>
+          <LeadForm ref={form} />
+          <div className="lp-form-hold__space" aria-hidden="true" />
+        </div>
       </main>
       <footer className="lp-footer">
         <p>The Reverie Post is a portfolio prototype. No real subscriptions, payments or emails. Music: “The Wandering Knight” by kaazoom via <a href="https://pixabay.com/music/modern-classical-the-wandering-knight-medieval-fantasy-music-501485/" target="_blank" rel="noopener noreferrer">Pixabay</a>.</p>

@@ -121,7 +121,7 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
   const goTo = (i: number) => {
     const trackEl = track.current, stageEl = stage.current;
     if (!trackEl || !stageEl) return;
-    if (i >= SCENES.length) { form.current?.scrollIntoView({ behavior: 'smooth' }); return; }
+    if (i >= SCENES.length) { (form.current?.parentElement ?? form.current)?.scrollIntoView({ behavior: 'smooth' }); return; } // the form's hold wrapper: the sticky form's own box moves
     const top = trackEl.getBoundingClientRect().top + window.scrollY;
     window.scrollTo({ top: top + (i * SEGMENT + (i === 0 ? 0 : HOLD * 0.4)) * stageEl.clientHeight, behavior: 'smooth' });
   };

@@ -86,10 +86,16 @@ html:has(body.landing-body) { scroll-behavior: smooth; }
 @keyframes lp-wave { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
 /* ---------- Form ---------- */
+/* Like each scene, the form holds still once it arrives: it sticks to the top while the spacer
+   below it (one scene hold long) scrolls past, then the page carries on. The form is at least a
+   screen tall, so the spacer itself is never seen. */
+.lp-form-hold { position: relative; }
+.lp-form-hold > .lp-form { position: sticky; top: 0; }
+.lp-form-hold__space { height: calc(var(--hold) * 100svh); }
 .lp-form {
   position: relative; min-height: 100svh; overflow: hidden;
   display: flex; align-items: flex-start; justify-content: center;
-  padding: clamp(96px, 12svh, 140px) var(--page-pad) clamp(240px, 30vw, 380px);
+  padding: clamp(48px, 7svh, 112px) var(--page-pad) clamp(240px, 30vw, 380px);
   background: var(--rp-indigo-950);
 }
 .lp-form__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
@@ -97,7 +103,16 @@ html:has(body.landing-body) { scroll-behavior: smooth; }
   content: ''; position: absolute; left: 0; right: 0; top: 0; height: 220px; z-index: 1;
   background: linear-gradient(180deg, var(--rp-indigo-950) 0%, rgba(8, 11, 45, 0) 100%);
 }
-.lp-form__card { position: relative; z-index: 2; width: min(640px, 100%); padding: 36px 40px 32px; }
+.lp-form__card { position: relative; z-index: 2; width: min(720px, 100%); padding: 32px 40px 28px; }
+/* Sized to fit a laptop screen whole while the form holds: email and phone share a row, a little less air. */
+.lp-form__card > form { gap: 20px; }
+.lp-form .form-grid .full { grid-column: auto; }
+@media (min-width: 761px) and (max-height: 720px) { /* short laptop windows */
+  .lp-form { padding-top: 28px; }
+  .lp-form__card { padding: 24px 36px 22px; }
+  .lp-form__card > form { gap: 16px; }
+  .lp-form .form-grid { row-gap: 16px; }
+}
 .lp-form__alt { text-align: center; }
 
 .lp-footer {
