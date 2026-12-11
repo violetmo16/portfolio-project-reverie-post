@@ -181,7 +181,7 @@ export function SiteFooter() {
       <div className="site-footer__inner">
         <div className="stack gap-16">
           <span className="logo">The Reverie Post</span>
-          <p className="small muted" style={{ maxWidth: 360 }}>Good stories. Good company. No unnecessary commitments.</p>
+          <p className="small muted" style={{ maxWidth: 360 }}>Postmarked from a dreamland just down the road.</p>
           <p className="small muted" style={{ marginTop: 16 }}>Ships from Montréal, Québec, Canada</p>
         </div>
         <div>
