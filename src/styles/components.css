@@ -5,7 +5,6 @@
 .home-hero__overlay { position: absolute; left: 0; top: 690px; width: 100%; height: 480px; object-fit: cover; pointer-events: none; }
 .home-hero__fade { position: absolute; inset: 0 0 auto 0; height: 960px; background: linear-gradient(180deg, rgba(8, 11, 45, 0.35) 0%, rgba(8, 11, 45, 0.05) 30%, rgba(8, 11, 45, 0) 100%); pointer-events: none; }
 .home-hero .hero-panel { top: clamp(112px, calc(50svh - 200px), 330px); width: min(715px, 100% - 2 * var(--page-pad)); padding: 22px 50px 26px; min-height: 417px; justify-content: center; gap: 24px; }
-.home-hero .hero-panel.reveal { animation-name: fade-in; }
 
 /* ---------- Floating-art cards (Figma style: faint 28% glass, art rising above it) ---------- */
 .genre-card, .pick-card { position: relative; isolation: isolate; display: flex; flex-direction: column; }

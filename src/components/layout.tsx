@@ -2,18 +2,17 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useDemo, useMember } from '../state/demo';
 import { useUi } from '../state/ui';
-import { Btn, Glass, PAGE_LEAVE_MS, PHONE_QUERY } from './ui';
+import { Btn, Glass, PAGE_FADE_MS, PHONE_QUERY } from './ui';
 
 /** Sign out by heading home first: the signed-in page fades out as it was (no flash of its
- *  signed-out view) and the homepage arrives already signed out. The extra 60 ms lets the
- *  page swap's own timer, which starts a beat later, run first. */
+ *  signed-out view). Once the fade to the homepage is done, the header switches to signed out. */
 function useSignOutHome() {
   const { signOut } = useDemo();
   const { toast } = useUi();
   const navigate = useNavigate();
   return () => {
     navigate('/');
-    window.setTimeout(() => { signOut(); toast('You’re signed out. See you next chapter.'); }, PAGE_LEAVE_MS + 60);
+    window.setTimeout(() => { signOut(); toast('You’re signed out. See you next chapter.'); }, PAGE_FADE_MS + 40);
   };
 }
 
@@ -234,7 +233,7 @@ export function PageHero({ img, title, text, meta, position }: HeroProps) {
         {mobile && <source media={PHONE_QUERY} srcSet={mobile} />}
         <img className="page-hero__img" src={img} alt="" style={position ? { objectPosition: position } : undefined} />
       </picture>
-      <div className="hero-panel reveal">
+      <div className="hero-panel">
         <h1 className="h1">{title}</h1>
         <p className="body-l">{text}</p>
         {meta && <p className="small">{meta}</p>}

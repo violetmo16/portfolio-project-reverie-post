@@ -36,8 +36,42 @@ export function Btn({ variant = 'primary', to, onClick, children, block, small, 
 
 /** Below this width the site switches to phone layouts and portrait hero art (matches responsive.css). */
 export const PHONE_QUERY = '(max-width: 760px)';
-/** How long the old page fades out before the next one is shown (see App in main.tsx). */
-export const PAGE_LEAVE_MS = 220;
+/** Length of the page cross-fade (see fadeOutOldPage). */
+export const PAGE_FADE_MS = 300;
+
+/**
+ * Cross-fade between pages: lay a static copy of the current page over the screen, then fade it out
+ * while the real new page renders underneath. Unlike View Transitions (which work from flat snapshots
+ * that drop backdrop-filter), the new page's frosted glass is live from the first frame.
+ * Call it just before swapping the page content.
+ */
+export function fadeOutOldPage() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const shell = document.querySelector<HTMLElement>('.page-shell');
+  if (!shell) return;
+  const copy = shell.cloneNode(true) as HTMLElement;
+  // Videos can't be cloned mid-play: freeze each one as a still of its current frame.
+  const live = shell.querySelectorAll('video');
+  copy.querySelectorAll('video').forEach((v, i) => {
+    const src = live[i];
+    const still = document.createElement('canvas');
+    still.width = src.videoWidth || 1; still.height = src.videoHeight || 1;
+    try { still.getContext('2d')?.drawImage(src, 0, 0); } catch { /* not ready: leave blank */ }
+    const cs = getComputedStyle(src);
+    Object.assign(still.style, { position: cs.position, top: cs.top, left: cs.left, width: cs.width, height: cs.height, objectFit: cs.objectFit, objectPosition: cs.objectPosition, opacity: cs.opacity });
+    v.replaceWith(still);
+  });
+  copy.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+  copy.style.cssText = `position:absolute;left:0;top:${shell.getBoundingClientRect().top}px;width:${shell.offsetWidth}px;margin:0;`;
+  const ghost = document.createElement('div');
+  ghost.className = 'page-ghost';
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.inert = true;
+  ghost.appendChild(copy);
+  document.body.appendChild(ghost);
+  ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: PAGE_FADE_MS, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' })
+    .finished.finally(() => ghost.remove());
+}
 
 export function useMediaQuery(query: string) {
   const [matches, setMatches] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches);

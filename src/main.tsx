@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { LoginOverlay } from './components/LoginOverlay';
 import { SiteFooter, SiteHeader } from './components/layout';
-import { PAGE_LEAVE_MS } from './components/ui';
+import { fadeOutOldPage } from './components/ui';
 import About from './pages/About';
 import Account from './pages/Account';
 import Books from './pages/Books';
@@ -38,7 +38,6 @@ const TITLES: Record<string, string> = {
 };
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const LEAVE_MS = PAGE_LEAVE_MS;
 
 function PageTitle({ pathname }: { pathname: string }) {
   useEffect(() => { document.title = TITLES[pathname] ?? 'Page not found · The Reverie Post'; }, [pathname]);
@@ -68,9 +67,9 @@ function focusMain() {
 
 function App() {
   const location = useLocation();
-  // The page on screen lags the URL briefly, so the old page can fade out before the new one eases in.
+  // Pages cross-fade: a copy of the old page fades out over the new one (fadeOutOldPage),
+  // so the screen never dips to the dark background between them.
   const [shown, setShown] = useState(location);
-  const [phase, setPhase] = useState<'idle' | 'leaving' | 'entering'>('idle');
   const shownPath = useRef(location.pathname);
 
   useEffect(() => {
@@ -80,10 +79,8 @@ function App() {
       setShown(location);
       if (!location.hash) window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     };
-    if (reduceMotion()) { swap(); return; }
-    setPhase('leaving');
-    const t = window.setTimeout(() => { swap(); setPhase('entering'); }, LEAVE_MS);
-    return () => window.clearTimeout(t);
+    fadeOutOldPage();
+    swap();
   }, [location]);
 
   useSectionReveal(shown.pathname);
@@ -100,7 +97,7 @@ function App() {
       <PageTitle pathname={shown.pathname} />
       <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); focusMain(); }}>Skip to content</a>
       <SiteHeader />
-      <div className={`page-shell${phase === 'leaving' ? ' is-leaving' : phase === 'entering' ? ' is-entering' : ''}`}>
+      <div className="page-shell">
         <Routes location={shown}>
           <Route path="/" element={<Home />} />
           <Route path="/books" element={<Books />} />

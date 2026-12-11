@@ -109,7 +109,7 @@ export default function Home() {
           : <HeroVideo />}
         <div className="home-hero__fade" />
         <img className="home-hero__overlay" src={phone ? '/assets/mobile-homepage-mountain-overlay.webp' : '/assets/homepage-mountain-overlay.webp'} alt="" />
-        <div className="hero-panel reveal">
+        <div className="hero-panel">
           <h1 className="h1">Other worlds await</h1>
           <p className="body-l">A new fantasy or sci-fi world, delivered every month. Discover thoughtfully chosen new releases in special hardcover editions worth keeping.</p>
           <div className="row gap-16">
