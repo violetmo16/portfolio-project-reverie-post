@@ -34,6 +34,21 @@ export function Btn({ variant = 'primary', to, onClick, children, block, small, 
   );
 }
 
+/** Below this width the site switches to phone layouts and portrait hero art (matches responsive.css). */
+export const PHONE_QUERY = '(max-width: 760px)';
+
+export function useMediaQuery(query: string) {
+  const [matches, setMatches] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const on = () => setMatches(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, [query]);
+  return matches;
+}
+
 export function Glow({ color, style }: { color: 'pink' | 'cyan' | 'violet' | 'gold'; style: CSSProperties }) {
   return <div className={`glow glow--${color}`} style={style} aria-hidden="true" />;
 }

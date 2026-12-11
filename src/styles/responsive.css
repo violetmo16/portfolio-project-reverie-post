@@ -136,16 +136,28 @@
   .glass--pad-l { padding: 24px 20px; }
   .closing { padding: 40px 20px; }
 
-  /* Home hero: full-height video with the panel at the bottom */
-  .home-hero { height: auto; min-height: min(100svh, 820px); display: flex; flex-direction: column; justify-content: flex-end; padding: 96px var(--page-pad) 32px; }
-  .home-hero__media, .home-hero__fade { height: 100%; }
-  .home-hero__media video, .home-hero__media img { object-position: 42% top; }
-  .home-hero__overlay { top: auto; bottom: 0; height: 45%; }
-  .home-hero .hero-panel { position: relative; left: auto; top: auto; width: 100%; min-height: 0; padding: 22px 20px; gap: 16px; }
+  /* Heroes: the art gets its own tall band (portrait 9:16 art where we have it),
+     and the card sits below it, overlapping only the faded foot of the image. */
+  .home-hero, .page-hero { --art-h: min(177.7vw, calc(100svh - 32px)); height: auto; min-height: 0; padding: 0; display: block; }
+  .page-hero:not(.page-hero--portrait) { --art-h: 340px; }
+  .page-hero:not(.page-hero--portrait) .hero-panel { margin-top: -72px; }
+  .page-hero::after, .home-hero__fade {
+    inset: 0 0 auto 0; height: var(--art-h);
+    background: linear-gradient(180deg, rgba(8, 11, 45, 0) 0%, rgba(8, 11, 45, 0) 58%, rgba(8, 11, 45, 0.6) 82%, var(--rp-indigo-950) 100%);
+  }
+  .page-hero__img { position: relative; inset: auto; height: var(--art-h); }
+  .page-hero--portrait .page-hero__img { object-position: center bottom !important; }
+  .hero-panel, .home-hero .hero-panel {
+    position: relative; left: auto; top: auto; width: auto; min-height: 0;
+    margin: -128px var(--page-pad) 0; padding: 20px; gap: 12px;
+  }
+  .home-hero .hero-panel { gap: 16px; padding: 22px 20px; }
 
-  /* Inner page heroes */
-  .page-hero { height: auto; min-height: 440px; display: flex; flex-direction: column; justify-content: flex-end; padding: 96px var(--page-pad) 24px; }
-  .hero-panel { position: relative; left: auto; top: auto; width: 100%; padding: 20px; gap: 12px; }
+  /* Home: still portrait scene + foreground mountains */
+  .home-hero__media { position: relative; height: var(--art-h); opacity: 0.9; }
+  .home-hero__media img { object-position: center bottom; }
+  .home-hero__overlay { top: calc(var(--art-h) - 31vw); height: auto; }
+
   .not-found .not-found__panel { width: 100%; margin: 96px var(--page-pad) 32px; }
 
   /* Cards */
@@ -211,7 +223,6 @@
   .steps li + li::before { width: 20px; }
   .steps li:not(.current):not([aria-current]) .steps__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   /* Checkout pages: leave room for the two-row header */
-  body:has(.site-header .steps) .page-hero { padding-top: 140px; }
   body:has(.site-header .steps) .hero-panel { top: auto; }
   .steps--inline { max-width: 100%; }
 

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useDemo, useMember } from '../state/demo';
 import { useUi } from '../state/ui';
-import { Btn, Glass } from './ui';
+import { Btn, Glass, PHONE_QUERY } from './ui';
 
 function AccountMenu() {
   const { signOut } = useDemo();
@@ -212,10 +212,18 @@ export function SiteFooter() {
 
 interface HeroProps { img: string; title: ReactNode; text: ReactNode; meta?: ReactNode; position?: string; }
 
+// Pages with portrait art for phones (public/assets/mobile-<name>.webp)
+const MOBILE_HEROES = new Set(['about-header', 'confirmation-header', 'contact-header', 'faq-header', 'my-subscription-header', 'our-books-header', 'our-plans-header', 'subscribe-checkout-header']);
+
 export function PageHero({ img, title, text, meta, position }: HeroProps) {
+  const name = img.match(/\/assets\/([\w-]+)\.webp$/)?.[1];
+  const mobile = name && MOBILE_HEROES.has(name) ? `/assets/mobile-${name}.webp` : undefined;
   return (
-    <section className="page-hero">
-      <img className="page-hero__img" src={img} alt="" style={position ? { objectPosition: position } : undefined} />
+    <section className={`page-hero${mobile ? ' page-hero--portrait' : ''}`}>
+      <picture>
+        {mobile && <source media={PHONE_QUERY} srcSet={mobile} />}
+        <img className="page-hero__img" src={img} alt="" style={position ? { objectPosition: position } : undefined} />
+      </picture>
       <div className="hero-panel reveal">
         <h1 className="h1">{title}</h1>
         <p className="body-l">{text}</p>

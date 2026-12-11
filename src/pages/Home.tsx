@@ -3,7 +3,7 @@ import { CURRENT_PICK, PAST_PICKS } from '../data/books';
 import { HOME_FAQS } from '../data/faqs';
 import { GenreCards, Milestones, PastPickCard, PlanCards } from '../components/blocks';
 import { ClosingCTA } from '../components/layout';
-import { Accordion, BookCover, Btn, Glass, Glow } from '../components/ui';
+import { Accordion, BookCover, Btn, Glass, Glow, PHONE_QUERY, useMediaQuery } from '../components/ui';
 import { useMember } from '../state/demo';
 
 const STEPS = [
@@ -99,12 +99,16 @@ function HeroVideo() {
 
 export default function Home() {
   const member = useMember();
+  // Phones get a still portrait scene instead of the landscape video (and skip downloading it).
+  const phone = useMediaQuery(PHONE_QUERY);
   return (
     <main className="page">
-      <section className="home-hero">
-        <HeroVideo />
+      <section className={`home-hero${phone ? ' home-hero--still' : ''}`}>
+        {phone
+          ? <div className="home-hero__media"><img src="/assets/mobile-homepage-header.webp" alt="" /></div>
+          : <HeroVideo />}
         <div className="home-hero__fade" />
-        <img className="home-hero__overlay" src="/assets/homepage-mountain-overlay.webp" alt="" />
+        <img className="home-hero__overlay" src={phone ? '/assets/mobile-homepage-mountain-overlay.webp' : '/assets/homepage-mountain-overlay.webp'} alt="" />
         <div className="hero-panel reveal">
           <h1 className="h1">Other worlds await</h1>
           <p className="body-l">A new fantasy or sci-fi world, delivered every month. Discover thoughtfully chosen new releases in special hardcover editions worth keeping.</p>
