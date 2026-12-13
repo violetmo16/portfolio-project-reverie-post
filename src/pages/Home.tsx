@@ -63,8 +63,8 @@ function QuoteWall() {
 }
 
 const HERO_SOURCES = [
-  { src: '/video/hero-loop.webm?v=17', type: 'video/webm' },
-  { src: '/video/hero-loop.mp4?v=17', type: 'video/mp4' },
+  { src: '/video/hero-loop.webm?v=19', type: 'video/webm' },
+  { src: '/video/hero-loop.mp4?v=19', type: 'video/mp4' },
 ];
 
 function HeroVideo() {
@@ -130,7 +130,7 @@ function HeroVideo() {
     };
   }, [reduce]);
 
-  const vidProps = { muted: true, playsInline: true, preload: 'auto', poster: '/assets/hero-poster.webp?v=17', 'aria-hidden': true } as const;
+  const vidProps = { muted: true, playsInline: true, preload: 'auto', poster: '/assets/hero-poster.webp?v=19', 'aria-hidden': true } as const;
   return (
     <div className="home-hero__media">
       <video ref={a} {...vidProps} style={{ opacity: front === 0 ? 1 : 0 }} />
