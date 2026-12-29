@@ -9,6 +9,34 @@ const LAST = SCENES.length - 1;
 
 /** How long the page must be still before an unfinished hand-over completes itself. */
 const SETTLE_DELAY = 180;
+/** Spring rates (per second) for the visuals: following the scroll, and gliding to a resting point. */
+const FOLLOW = 13;
+const GLIDE = 4.5;
+/** After a swipe, the glide takes over once momentum drops below this (stage heights per second). */
+const TAKEOVER_SPEED = 0.9;
+
+/**
+ * The route for a progress-dot move from x0 to x1: maps progress 0–1 to a scroll position. Little
+ * happens while a scene holds, so those stretches pass quicker and the hand-overs get the time.
+ */
+function route(x0: number, x1: number) {
+  const N = 400;
+  const cost = [0];
+  for (let n = 1; n <= N; n++) {
+    const x = x0 + (x1 - x0) * (n - 0.5) / N;
+    const t = x - Math.min(LAST, Math.max(0, Math.floor(x / SEGMENT))) * SEGMENT;
+    const hold = smooth(0, 0.25, t) * (1 - smooth(HOLD - 0.25, HOLD, t));
+    cost[n] = cost[n - 1] + (1 - 0.7 * hold) * Math.abs(x1 - x0) / N;
+  }
+  const length = cost[N];
+  let n = 1; // progress only ever increases
+  const at = (p: number) => {
+    if (p >= 1 || !length) return x1;
+    while (n < N && cost[n] < p * length) n++;
+    return x0 + (x1 - x0) * (n - 1 + (p * length - cost[n - 1]) / (cost[n] - cost[n - 1])) / N;
+  };
+  return { length, at };
+}
 
 /**
  * Where to come to rest if scrolling stops at x (in stage heights), or null if x is already a good
@@ -28,16 +56,18 @@ function restingPoint(x: number, dir: 1 | -1): number | null {
 }
 
 /**
- * Drives the pinned stage from the scroll position. The visuals follow a smoothed copy of the
- * scroll position (eased toward the real one every frame), so motion stays soft while the page
- * itself scrolls natively. If scrolling stops part-way through a hand-over, the page finishes the
- * move itself (see restingPoint), so it never rests between scenes. The scenes are painted into one canvas (see stageRenderer.ts); the story
+ * Drives the pinned stage from the scroll position. The visuals follow the scroll position on a
+ * critically damped spring, so motion stays soft while the page itself scrolls natively. If
+ * scrolling stops part-way through a hand-over, the visuals glide on to the next resting point (see
+ * restingPoint), so the page never rests between scenes. The stage is pinned, so the real scroll
+ * position can jump there unseen; only the spring moves the picture. The scenes are painted into one canvas (see stageRenderer.ts); the story
  * cards, hint and end fade are DOM elements driven with transform and opacity.
  */
 export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<HTMLElement>, form: RefObject<HTMLElement>) {
   const [active, setActive] = useState(0); // 0–4 scenes, 5 = form
   const activeRef = useRef(0);
   const loadedRef = useRef(1);
+  const movePageRef = useRef<(path: (p: number) => number, duration: number) => void>(() => {});
 
   useEffect(() => {
     const trackEl = track.current, stageEl = stage.current, formEl = form.current;
@@ -52,7 +82,7 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
 
     let vh = stageEl.clientHeight;
     let top = trackEl.getBoundingClientRect().top + window.scrollY;
-    let target = 0, current = -1, last = 0, raf = 0;
+    let target = 0, current = -1, velocity = 0, rate = FOLLOW, last = 0, raf = 0;
 
     const measure = () => {
       vh = stageEl.clientHeight;
@@ -77,7 +107,7 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
         const op = aIn * (1 - aOut);
         const ty = rm ? 0 : ((1 - aIn) * 28 - aOut * 40) * (narrow.matches ? 0.45 : 1); // short slide on phones, clear of the top bar
         card.style.opacity = op.toFixed(3);
-        card.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
+        card.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0)`;
         card.inert = op < 0.15;
       }
       if (hint) hint.style.opacity = String(1 - clamp(x / 0.2));
@@ -98,12 +128,27 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
       if (want !== loadedRef.current) { loadedRef.current = want; renderer.load(want); }
     };
 
+    /** Move `current` toward `target` for dt seconds; speed never jumps and it never overshoots. */
+    const advance = (dt: number) => {
+      if (current < 0 || reduce.matches) { current = target; velocity = 0; return; }
+      rate = glide !== null ? GLIDE : rate + (FOLLOW - rate) * (1 - Math.exp(-dt / 0.25));
+      const d = current - target;
+      // Arriving fast with little distance left would overshoot: brake just hard enough.
+      const w = d * velocity < 0 ? Math.max(rate, Math.min(60, -velocity / d)) : rate;
+      const c = velocity + w * d, e = Math.exp(-w * dt);
+      current = target + (d + c * dt) * e;
+      velocity = (velocity - w * c * dt) * e;
+      if (Math.abs(target - current) < 0.3 && Math.abs(velocity) < 8) { current = target; velocity = 0; }
+    };
+
     const tick = (now: number) => {
       const dt = Math.min(64, now - (last || now));
       last = now;
-      const k = reduce.matches ? 1 : 1 - Math.exp(-dt / 150);
-      current = current < 0 ? target : current + (target - current) * k;
-      if (Math.abs(target - current) < 0.4) current = target;
+      takeOver();
+      advance(dt / 1000);
+      if (current === target && synced) glide = null;
+      // Get the next scene's art ready once this one has come to rest, not while it is arriving.
+      renderer.prepare(Math.max(0, Math.floor((current / vh - (current === target ? 0 : 0.2)) / SEGMENT)) + 2);
       const animating = render(current);
       // Keep going while easing toward the scroll position, or while a glow on screen animates.
       raf = current === target && !animating ? 0 : requestAnimationFrame(tick);
@@ -112,39 +157,87 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
 
     // Finishing an unfinished hand-over. Any input from the visitor takes over straight away.
     let lastY = window.scrollY, dir: 1 | -1 = 1, touching = false, timer = 0, settleRaf = 0;
+    // Where the visuals are gliding to (px), and whether the real scroll position is there yet.
+    let glide: number | null = null, synced = true;
+    let swiped = false, releasedAt = 0, speed = 0, lastScrollAt = 0;
+    const jumpTo = (y: number) => { synced = true; window.scrollTo({ top: top + y, behavior: 'instant' }); };
+    const aim = () => {
+      const y = clamp(window.scrollY - top, 0, PINNED * vh);
+      if (glide !== null && !synced) { target = dir > 0 ? Math.max(glide, y) : Math.min(glide, y); return; }
+      if (glide !== null && Math.abs(y - glide) > 1.5) glide = null; // the visitor scrolled on
+      target = y;
+    };
+    /** After a swipe, start the glide while momentum is still fading, so it never stops and restarts. */
+    const takeOver = () => {
+      const now = performance.now();
+      if (!swiped || touching || glide !== null || reduce.matches || now - releasedAt < 60) return;
+      if (now - lastScrollAt < 50 && speed > TAKEOVER_SPEED * vh) return;
+      const x = (window.scrollY - top) / vh;
+      const rest = x < PINNED ? restingPoint(x, dir) : null;
+      if (rest === null) return;
+      glide = rest * vh; synced = false; aim(); queueSettle();
+    };
     const cancelSettle = () => { cancelAnimationFrame(settleRaf); settleRaf = 0; };
+    /** Scroll the page itself along a path (progress 0–1 to a scroll position) over a set time (ms). */
+    const movePage = (path: (p: number) => number, duration: number) => {
+      cancelSettle();
+      if (reduce.matches) { window.scrollTo({ top: path(1), behavior: 'instant' }); return; }
+      const start = performance.now();
+      const step = (now: number) => {
+        const p = clamp((now - start) / duration);
+        window.scrollTo({ top: path(smooth(0, 1, p)), behavior: 'instant' });
+        settleRaf = p < 1 ? requestAnimationFrame(step) : 0;
+      };
+      settleRaf = requestAnimationFrame(step);
+    };
+    movePageRef.current = movePage;
     const settle = () => {
       if (touching || settleRaf) return;
       const from = window.scrollY;
       const x = (from - top) / vh;
       const rest = restingPoint(x, dir);
       // Focusing a form field can scroll the form a little; leave someone who is typing alone.
-      if (rest === null || (x > PINNED && formEl.contains(document.activeElement))) return;
+      if (rest === null || (x > PINNED && formEl.contains(document.activeElement))) {
+        if (!synced) { synced = true; aim(); } // momentum carried the page past the resting point
+        return;
+      }
+      if (x <= PINNED) { glide = rest * vh; jumpTo(glide); return; }
+      // The form isn't pinned, so here the page itself has to move.
       const to = top + rest * vh;
-      if (reduce.matches) { window.scrollTo({ top: to, behavior: 'instant' }); return; }
-      const duration = Math.min(1400, 450 + 700 * Math.abs(to - from) / vh);
-      const start = performance.now();
-      const step = (now: number) => {
-        const p = clamp((now - start) / duration);
-        window.scrollTo({ top: from + (to - from) * smooth(0, 1, p), behavior: 'instant' });
-        settleRaf = p < 1 ? requestAnimationFrame(step) : 0;
-      };
-      settleRaf = requestAnimationFrame(step);
+      movePage((p) => from + (to - from) * p, Math.min(1400, 450 + 700 * Math.abs(to - from) / vh));
     };
     const queueSettle = () => { window.clearTimeout(timer); timer = window.setTimeout(settle, SETTLE_DELAY); };
     const onInput = () => { cancelSettle(); queueSettle(); };
-    const onTouch = (e: TouchEvent) => { touching = e.touches.length > 0; onInput(); };
+    const onTouch = (e: TouchEvent) => { 
+      touching = e.touches.length > 0;
+      swiped = true;
+      if (!touching) releasedAt = performance.now();
+      else if (glide !== null && !synced) jumpTo(glide); // a new swipe starts from what's on screen
+      onInput();
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    const onClick = () => { swiped = false; }; // a tapped dot or button scrolls by itself
 
     const onScroll = () => {
       const y = window.scrollY;
+      const now = performance.now();
       if (y !== lastY) dir = y > lastY ? 1 : -1;
+      speed = speed * 0.6 + 0.4 * Math.abs(y - lastY) / Math.max(0.004, (now - lastScrollAt) / 1000);
+      lastScrollAt = now;
       lastY = y;
       if (!settleRaf) queueSettle();
-      target = clamp(window.scrollY - top, 0, PINNED * vh);
+      aim();
       updateState();
       if (!raf) raf = requestAnimationFrame(tick);
     };
-    const onResize = () => { cancelSettle(); measure(); current = -1; onScroll(); };
+    const relayout = () => { cancelSettle(); measure(); glide = null; synced = true; current = -1; onScroll(); };
+    // Phones fire resize when the address bar slides away. The stage keeps its size (svh), so carry on.
+    let stageW = stageEl.clientWidth;
+    const onResize = () => {
+      if (stageEl.clientWidth === stageW && stageEl.clientHeight === vh) return;
+      stageW = stageEl.clientWidth;
+      relayout();
+    };
 
     renderer.onLoad = () => { if (!raf) raf = requestAnimationFrame(tick); }; // repaint as art arrives
     measure();
@@ -152,7 +245,7 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
     onScroll();
     // Dev only: render a scroll position synchronously (lets screenshots skip the easing).
     if (import.meta.env.DEV) (window as unknown as { __lp: (x: number) => void }).__lp = (x) => {
-      window.scrollTo(0, top + x * vh); target = current = clamp(x * vh, 0, PINNED * vh); updateState(); render(current);
+      window.scrollTo(0, top + x * vh); target = current = clamp(x * vh, 0, PINNED * vh); velocity = 0; updateState(); render(current);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
@@ -160,8 +253,9 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
     const touches = ['touchstart', 'touchend', 'touchcancel'] as const;
     inputs.forEach((n) => window.addEventListener(n, onInput, { passive: true }));
     touches.forEach((n) => window.addEventListener(n, onTouch, { passive: true }));
-    reduce.addEventListener('change', onResize);
-    narrow.addEventListener('change', onResize);
+    window.addEventListener('click', onClick);
+    reduce.addEventListener('change', relayout);
+    narrow.addEventListener('change', relayout);
     return () => {
       cancelAnimationFrame(raf);
       cancelSettle();
@@ -170,18 +264,27 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
       touches.forEach((n) => window.removeEventListener(n, onTouch));
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
-      reduce.removeEventListener('change', onResize);
-      narrow.removeEventListener('change', onResize);
+      window.removeEventListener('click', onClick);
+      reduce.removeEventListener('change', relayout);
+      narrow.removeEventListener('change', relayout);
     };
   }, [track, stage, form]);
 
-  /** Scroll to the middle of a scene's hold, or to the form. */
+  /** Travel to a scene, or to the form. Returns how long it takes (ms). */
   const goTo = (i: number) => {
     const trackEl = track.current, stageEl = stage.current;
-    if (!trackEl || !stageEl) return;
-    if (i >= SCENES.length) { (form.current?.parentElement ?? form.current)?.scrollIntoView({ behavior: 'smooth' }); return; } // the form's hold wrapper: the sticky form's own box moves
+    if (!trackEl || !stageEl) return 0;
+    const vh = stageEl.clientHeight;
     const top = trackEl.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: top + (i * SEGMENT + (i === 0 ? 0 : HOLD * 0.4)) * stageEl.clientHeight, behavior: 'smooth' });
+    const from = (window.scrollY - top) / vh;
+    // Stop as soon as the scene is fully there: the near end of its hold, whichever way we come.
+    const first = i * SEGMENT + 0.06, last = i * SEGMENT + HOLD - 0.12;
+    const to = i >= SCENES.length ? PINNED + 1 : i === 0 ? 0 : clamp(from, first, last);
+    const { length, at } = route(from, to);
+    // About 1.4 s to a neighbouring scene, and longer for each scene passed on the way.
+    const duration = Math.min(2500, 750 + 340 * length);
+    movePageRef.current((p) => top + at(p) * vh, duration);
+    return duration;
   };
 
   return { active, goTo };

@@ -40,7 +40,9 @@ export function sceneState(i: number, x: number): SceneState {
     on: t > -TRANSITION && (i === LAST || t < HOLD + TRANSITION),
     eIn: i === 0 ? 1 : easeInOut(clamp((t + TRANSITION) / TRANSITION)),
     eOut: i === LAST ? 0 : easeInOut(clamp((t - HOLD) / TRANSITION)),
-    drift: clamp(t / HOLD) - 0.5,
+    // One slow move across the scene's whole life, hand-overs included. If it started or stopped
+    // where a hand-over ends, the scene would arrive, pause and then visibly shift again.
+    drift: easeInOut(clamp((t + TRANSITION) / (HOLD + 2 * TRANSITION))) - 0.5,
   };
 }
 
@@ -59,7 +61,8 @@ export function createStageRenderer(canvas: HTMLCanvasElement) {
   const fctx = fxBuf.getContext('2d')!;
 
   const art: (Art | null)[][] = SCENES.map((s) => s.layers.map(() => null));
-  const requested = SCENES.map(() => false);
+  const images: HTMLImageElement[][] = [];
+  const decoded = SCENES.map(() => false);
   let W = 1, H = 1, k = 1;
   let onLoad = () => {};
 
@@ -68,14 +71,20 @@ export function createStageRenderer(canvas: HTMLCanvasElement) {
     return { h, w: h * ART_RATIO };
   };
 
-  /** Start loading the art for scenes 0…n-1 (each scene once). */
+  /** Start downloading the art for scenes 0…n-1 (each scene once). */
   const load = (n: number) => {
+    for (let i = images.length; i < Math.min(n, SCENES.length); i++) {
+      images[i] = SCENES[i].layers.map((l) => { const img = new Image(); img.src = l.file; return img; });
+    }
+  };
+
+  /** Get scenes 0…n-1 ready to paint. Decoding can drop frames on phones, so call it between hand-overs. */
+  const prepare = (n: number) => {
+    load(n);
     for (let i = 0; i < Math.min(n, SCENES.length); i++) {
-      if (requested[i]) continue;
-      requested[i] = true;
-      SCENES[i].layers.forEach((l, j) => {
-        const img = new Image();
-        img.src = l.file;
+      if (decoded[i]) continue;
+      decoded[i] = true;
+      images[i].forEach((img, j) => {
         img.decode()
           .then((): Art | Promise<Art> => ('createImageBitmap' in window ? createImageBitmap(img) : img))
           .then((a) => { art[i][j] = a; onLoad(); })
@@ -141,7 +150,7 @@ export function createStageRenderer(canvas: HTMLCanvasElement) {
       const d = l.depth * m;
       // Camera descends: the outgoing scene drifts up (near layers fastest) while the
       // next one rises from below, its far layers trailing slightly.
-      const y = rm ? 0 : (1 - st.eIn) * H * (1.1 + 0.14 * (1 - d)) - st.eOut * H * (0.3 + 0.8 * d) - st.drift * H * 0.05 * (0.2 + d);
+      const y = rm ? 0 : (1 - st.eIn) * H * (1.1 + 0.14 * (1 - d)) - st.eOut * H * (0.3 + 0.8 * d) - st.drift * H * 0.08 * (0.2 + d);
       const s = rm ? 1 : 1 + (1 - st.eIn) * 0.06 * d;
       if (j === 0) edge = y - (s - 1) * P; // the opaque back painting
       bottom = Math.min(bottom, y);
@@ -222,6 +231,7 @@ export function createStageRenderer(canvas: HTMLCanvasElement) {
 
   return {
     load,
+    prepare,
     resize,
     draw,
     set onLoad(fn: () => void) { onLoad = fn; },

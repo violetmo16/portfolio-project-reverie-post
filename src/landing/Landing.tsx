@@ -12,8 +12,8 @@ export default function Landing() {
   const { active, goTo } = useScrollScenes(track, stage, form);
 
   const toForm = () => {
-    goTo(SCENES.length);
-    window.setTimeout(() => document.getElementById('l-first')?.focus({ preventScroll: true }), 900);
+    const duration = goTo(SCENES.length);
+    window.setTimeout(() => document.getElementById('l-first')?.focus({ preventScroll: true }), duration + 100);
   };
 
   return (
