@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { HOLD, PINNED, SCENES, SEGMENT, TRANSITION } from './scenes';
-import { createStageRenderer, easeInOut, sceneState } from './stageRenderer';
+import { createStageRenderer, easeInOut, sceneState, SIDEWAYS } from './stageRenderer';
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a: number, b: number, v: number) => { const x = clamp((v - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -23,6 +23,8 @@ const MAX_PACE = 2.2;
 /** How far inside a scene's hold to stop (stage heights). The same at both ends, so that forward and
  *  backward moves cover the same distance at the same speed; the card is fully shown between them. */
 const REST = 0.12;
+/** How long the picture may wait for art in all (s). On a very slow connection the story then goes on without. */
+const PATIENCE = 4;
 /** The bottom of the last scene darkens from this far before the form starts to rise. */
 const END_FADE = 0.2;
 /** Where the form comes to rest: a little past the end of its slide-in, like a scene. */
@@ -117,14 +119,23 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
     const endFade = stageEl.querySelector<HTMLElement>('[data-endfade]');
     const renderer = createStageRenderer(stageEl.querySelector<HTMLCanvasElement>('[data-stage-art]')!);
 
-    let vh = stageEl.clientHeight;
+    // One scroll unit (100svh): the track is this many of them long. It stays the same while a phone's
+    // browser bars slide away. `full` is the stage's own height, which also covers the space they leave.
+    const unit = () => Math.round(trackEl.offsetHeight / (FORM_IN + HOLD + 1));
+    let vh = unit(), full = vh;
     let top = trackEl.getBoundingClientRect().top + window.scrollY;
     let target = 0, current = -1, velocity = 0, rate = FOLLOW, last = 0, raf = 0;
 
     const measure = () => {
-      vh = stageEl.clientHeight;
+      vh = unit();
+      stageEl.style.height = '';
+      full = stageEl.clientHeight;
+      // A phone on its side: a browser's own figure (100lvh) can fall short, so go by the screen from the
+      // start. Growing the canvas once the bars slide away would wipe it: a flash of black.
+      const side = Math.min(window.screen.width, window.screen.height);
+      if (full <= SIDEWAYS && side <= SIDEWAYS && side > full) { full = side; stageEl.style.height = `${full}px`; }
       top = trackEl.getBoundingClientRect().top + window.scrollY;
-      renderer.resize(stageEl.clientWidth, vh);
+      renderer.resize(stageEl.clientWidth, vh, full);
     };
 
     /** Paints the scenes and places the cards. Returns true while a glow is animating. */
@@ -132,12 +143,12 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
       const rm = reduce.matches;
       // The form's slide-in: the stage moves up and out with it.
       const p = clamp((s / vh - PINNED) / TRANSITION);
-      const rise = p > 0.9999 ? vh : easeInOut(p) * vh;
+      const rise = p > 0.9999 ? full : easeInOut(p) * full;
       // The form overlaps the stage by 3px, so no sliver of the scene shows at the join between pixels.
-      const formOffset = rise > 0 ? Math.max(0, vh - rise - 3) - Math.max(0, PINNED * vh - (window.scrollY - top)) : vh;
+      const formOffset = rise > 0 ? Math.max(0, full - rise - 3) - Math.max(0, PINNED * vh - (window.scrollY - top)) : full;
       stageEl.style.transform = rise > 0 ? `translate3d(0, ${(-rise).toFixed(2)}px, 0)` : '';
       formEl.style.transform = formOffset === 0 ? 'none' : `translate3d(0, ${formOffset.toFixed(2)}px, 0)`;
-      if (rise === vh) return false; // the form covers the stage
+      if (rise === full) return false; // the form covers the stage
       const x = Math.min(s / vh, PINNED);
       const animating = renderer.draw({ x, reduce: rm, narrow: narrow.matches, now: performance.now() });
       for (let i = 0; i < SCENES.length; i++) {
@@ -150,7 +161,7 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
         const aIn = i === 0 ? 1 : smooth(-0.3, 0.06, t);
         const aOut = i === LAST ? 0 : smooth(HOLD - 0.12, HOLD + 0.28, t);
         const op = aIn * (1 - aOut);
-        const ty = rm ? 0 : ((1 - aIn) * 28 - aOut * 40) * (narrow.matches ? 0.45 : 1); // short slide on phones, clear of the top bar
+        const ty = rm ? 0 : ((1 - aIn) * 28 - aOut * 40) * (narrow.matches || vh <= 500 ? 0.45 : 1); // short slide on phones, clear of the top bar
         card.style.opacity = op.toFixed(3);
         card.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0)`;
         card.inert = op < 0.15;
@@ -196,6 +207,7 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
       velocity = v0 * (1 - q) * (1 - 3 * q) + 6 * d / time * q * (1 - q) + v1 * q * (3 * q - 2);
     };
 
+    let waited = false; // the picture had to wait for art, and the page may have gone far ahead (see `gate`)
     /** Move `current` toward `target` for dt seconds; speed never jumps and it never overshoots. */
     const advance = (dt: number) => {
       if (current < 0 || reduce.matches) { current = target; velocity = 0; plan = null; return; }
@@ -209,7 +221,7 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
       const c = velocity + w * d, e = Math.exp(-w * dt);
       const next = target + (d + c * dt) * e;
       velocity = (velocity - w * c * dt) * e;
-      if (swiped) { // no faster than MAX_PACE, now or when a glide takes over from here
+      if (swiped || waited) { // no faster than MAX_PACE, now or when a glide takes over from here
         const max = MAX_PACE * vh;
         velocity = clamp(velocity, -max, max);
         current = clamp(next, current - max * dt, current + max * dt);
@@ -217,11 +229,29 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
       if (Math.abs(target - current) < 0.3 && Math.abs(velocity) < 8) { current = target; velocity = 0; }
     };
 
+    /**
+     * How far the picture may go for now (px): not out of a scene before the next one's art is ready.
+     * Right after loading, a quick first scroll used to fade the first scene into darkness.
+     */
+    let patience = PATIENCE;
+    const gate = () => {
+      const i = Math.floor(current / vh / SEGMENT), stop = (i * SEGMENT + HOLD - REST) * vh;
+      const free = current < 0 || i >= LAST || renderer.ready(i + 1) || current > stop || patience <= 0;
+      return free ? Infinity : stop;
+    };
+
     const tick = (now: number) => {
       const dt = Math.min(64, now - (last || now));
       last = now;
       takeOver();
+      const goal = target, stop = gate();
+      if (goal > stop) target = stop;
       advance(dt / 1000);
+      if (goal > stop) {
+        if (current > stop) { current = stop; velocity = 0; } // arrived too fast to brake in time
+        if (current === stop) { patience -= dt / 1000; waited = true; }
+        target = goal;
+      } else if (current === target) waited = false;
       if (current === target) glide = null;
       if (swiped) updateState();
       // Get the next scene's art ready once this one has come to rest, not while it is arriving.
@@ -438,11 +468,13 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
       glide = null; coasting = false; shift = 0; velocity = 0; current = -1;
       swiped = false; // a swipe's range is in pixels too
       onScroll();
+      current = target;
+      render(current); // straight away: resizing has wiped the canvas
     };
-    // Phones fire resize when the address bar slides away. The stage keeps its size (svh), so carry on.
+    // Phones fire resize when the address bar slides away. The stage keeps its size (svh, lvh), so carry on.
     let stageW = stageEl.clientWidth;
     const onResize = () => {
-      if (stageEl.clientWidth === stageW && stageEl.clientHeight === vh) return;
+      if (stageEl.clientWidth === stageW && unit() === vh && stageEl.clientHeight === full) return;
       stageW = stageEl.clientWidth;
       relayout();
     };

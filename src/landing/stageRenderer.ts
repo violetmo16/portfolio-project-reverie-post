@@ -19,6 +19,8 @@ const ART_H = 1024;
 const ART_RATIO = ART_W / ART_H;
 const SHADE = '8, 11, 45'; // --rp-indigo-950
 const LAST = SCENES.length - 1;
+/** Up to this height (px) the screen is a phone on its side (also in landing.css). */
+export const SIDEWAYS = 500;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 // Sine in-out: peaks at ~1.6× the average speed (a cubic peaks at 3×), so the new scene glides in.
@@ -64,11 +66,14 @@ export function createStageRenderer(canvas: HTMLCanvasElement) {
   const art: (Art | null)[][] = SCENES.map((s) => s.layers.map(() => null));
   const images: HTMLImageElement[][] = [];
   const decoded = SCENES.map(() => false);
-  let W = 1, H = 1, k = 1;
+  const missing = SCENES.map((s) => s.layers.length); // layers still to come
+  // F: the stage's full height. H: how much of it shows while a phone's browser bars are on screen;
+  // the scenes are composed for that, and F - H is only seen once the bars slide away. Elsewhere F = H.
+  let W = 1, H = 1, F = 1, k = 1;
   let onLoad = () => {};
 
   const plane = () => {
-    const h = Math.max(1.1 * H, (W / ART_RATIO) * 1.06);
+    const h = Math.max(1.1 * F, (W / ART_RATIO) * 1.06);
     return { h, w: h * ART_RATIO };
   };
 
@@ -88,21 +93,22 @@ export function createStageRenderer(canvas: HTMLCanvasElement) {
       images[i].forEach((img, j) => {
         img.decode()
           .then((): Art | Promise<Art> => ('createImageBitmap' in window ? createImageBitmap(img) : img))
-          .then((a) => { art[i][j] = a; onLoad(); })
-          .catch(() => { /* a missing layer just stays empty */ });
+          .then((a) => { art[i][j] = a; })
+          .catch(() => { /* a missing layer just stays empty */ })
+          .then(() => { missing[i]--; onLoad(); });
       });
     }
   };
 
   /** Size the canvases to the stage. The art is 1440 px wide, so pixels beyond ~1.25× its density
    *  add nothing but cost; on a big Retina screen this is far fewer pixels than the screen has. */
-  const resize = (w: number, h: number) => {
-    W = Math.max(1, w); H = Math.max(1, h);
+  const resize = (w: number, h: number, full: number) => {
+    W = Math.max(1, w); H = Math.max(1, h); F = Math.max(H, full);
     const density = ART_W / plane().w; // art pixels per CSS pixel
     k = Math.min(window.devicePixelRatio || 1, Math.max(1, density * 1.25));
     for (const c of [canvas, buf, fxBuf]) {
       c.width = Math.round(W * k);
-      c.height = Math.round(H * k);
+      c.height = Math.round(F * k);
     }
     // Not 'high': Chrome then resamples every layer with a costly filter on every frame, which cut a
     // laptop-size window to about 20 fps. At this near 1:1 scale 'medium' looks the same.
@@ -155,7 +161,12 @@ export function createStageRenderer(canvas: HTMLCanvasElement) {
     const sc = SCENES[i];
     const { h: P, w: Pw } = plane();
     const px = sc.focus * W - sc.focus * Pw;
-    const py = (H - P) / 2;
+    const py = Math.max((H - P) / 2, 1.05 * F - P);
+    // On a phone on its side the art is far taller than the screen, so its top edge would already be in
+    // view when a scene sets out: start it that much lower.
+    const sideways = F <= SIDEWAYS;
+    const lead = sideways ? Math.max(0, -py - 0.24 * F) : 0;
+    const phone = f.narrow || sideways;
     const m = f.narrow ? 0.55 : 1; // gentler depth on phones
     const rm = f.reduce;
 
@@ -164,7 +175,7 @@ export function createStageRenderer(canvas: HTMLCanvasElement) {
       const d = l.depth * m;
       // Camera descends: the outgoing scene drifts up (near layers fastest) while the
       // next one rises from below, its far layers trailing slightly.
-      const y = rm ? 0 : (1 - st.eIn) * H * (1.1 + 0.14 * (1 - d)) - st.eOut * H * (0.3 + 0.8 * d) - st.drift * H * 0.08 * (0.2 + d);
+      const y = rm ? 0 : (1 - st.eIn) * (F * (1.1 + 0.14 * (1 - d)) + lead) - st.eOut * F * (0.3 + 0.8 * d) - st.drift * H * 0.08 * (0.2 + d);
       const s = rm ? 1 : 1 + (1 - st.eIn) * 0.06 * d;
       if (j === 0) edge = y - (s - 1) * P; // the opaque back painting
       bottom = Math.min(bottom, y);
@@ -178,7 +189,7 @@ export function createStageRenderer(canvas: HTMLCanvasElement) {
         fctx.clearRect(0, 0, fxBuf.width, fxBuf.height);
         drawLayer(fctx, a, lx, ly, w, h);
         glow(fctx, l.fx, lx, ly, w, h, rm ? null : f.now);
-        c.drawImage(fxBuf, 0, 0, W, H);
+        c.drawImage(fxBuf, 0, 0, W, F);
       } else {
         drawLayer(c, a, lx, ly, w, h);
       }
@@ -186,7 +197,7 @@ export function createStageRenderer(canvas: HTMLCanvasElement) {
 
     if (st.eOut > 0) {
       c.fillStyle = `rgba(${SHADE}, ${(st.eOut * 0.65).toFixed(3)})`;
-      c.fillRect(0, 0, W + 1, H + 1); // the canvas can be a fraction of a pixel larger than W × H
+      c.fillRect(0, 0, W + 1, F + 1); // the canvas can be a fraction of a pixel larger than W × F
     }
 
     if (rm) return;
@@ -199,14 +210,14 @@ export function createStageRenderer(canvas: HTMLCanvasElement) {
     // feather was still faint, as hard lines. There it is always at full strength instead, and grows
     // from nothing as the edge comes into view.
     let g: CanvasGradient | null = null;
-    const grow = (d: number) => easeInOut(clamp(d / (H * 0.25))); // d = how far the edge has moved from its resting place
-    if (st.eIn < 1 && f.narrow) {
+    const grow = (d: number) => easeInOut(clamp(d / (F * 0.25))); // d = how far the edge has moved from its resting place
+    if (st.eIn < 1 && phone) {
       const e = py + edge, n = grow(edge);
-      g = c.createLinearGradient(0, e, 0, e + H * 0.42 * n + 1);
+      g = c.createLinearGradient(0, e, 0, e + F * 0.42 * n + 1);
       g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000');
-    } else if (st.eOut > 0 && f.narrow) {
+    } else if (st.eOut > 0 && phone) {
       const b = py + P + bottom, n = grow(-bottom);
-      g = c.createLinearGradient(0, b - H * 0.4 * n - 1, 0, b);
+      g = c.createLinearGradient(0, b - F * 0.4 * n - 1, 0, b);
       g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
     } else if (st.eIn < 1) {
       const e = py + edge;
@@ -222,7 +233,7 @@ export function createStageRenderer(canvas: HTMLCanvasElement) {
     if (g) {
       c.globalCompositeOperation = 'destination-in';
       c.fillStyle = g;
-      c.fillRect(0, 0, W + 1, H + 1);
+      c.fillRect(0, 0, W + 1, F + 1);
       c.globalCompositeOperation = 'source-over';
     }
   };
@@ -257,6 +268,8 @@ export function createStageRenderer(canvas: HTMLCanvasElement) {
   return {
     load,
     prepare,
+    /** Whether scene i can be painted in full (or as far as it ever will be, if a file failed). */
+    ready: (i: number) => missing[i] === 0,
     resize,
     draw,
     set onLoad(fn: () => void) { onLoad = fn; },
