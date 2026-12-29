@@ -11,7 +11,8 @@ html:has(body.landing-body) { scroll-behavior: smooth; }
 .lp-skip:focus { top: 16px; }
 
 /* ---------- Pinned stage ---------- */
-.lp-track { position: relative; height: calc((var(--pinned) + 1) * 100svh); }
+/* The stage stays pinned behind the form while that slides in and holds. */
+.lp-track { position: relative; height: calc((var(--pinned) + var(--form-in) + var(--hold) + 1) * 100svh); background: var(--rp-indigo-950); }
 .lp-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--rp-indigo-950); }
 
 .lp-logo { position: absolute; z-index: 30; left: var(--page-pad); top: 28px; text-shadow: 0 2px 12px rgba(8, 11, 45, 0.8); }
@@ -88,10 +89,12 @@ html:has(body.landing-body) { scroll-behavior: smooth; }
 /* ---------- Form ---------- */
 /* Like each scene, the form holds still once it arrives: it sticks to the top while the spacer
    below it (one scene hold long) scrolls past, then the page carries on. The form is at least a
-   screen tall, so the spacer itself is never seen. */
-.lp-form-hold { position: relative; }
-.lp-form-hold > .lp-form { position: sticky; top: 0; }
-.lp-form-hold__space { height: calc(var(--hold) * 100svh); }
+   screen tall, so the spacer itself is never seen.
+   The form is already pinned while it slides in: it overlaps the end of the track, and
+   useScrollScenes.ts moves it (and the stage above it) with transforms, as smoothly as the scenes. */
+.lp-form-hold { position: relative; z-index: 1; margin-top: calc((var(--form-in) + var(--hold) + 1) * -100svh); pointer-events: none; }
+.lp-form-hold > .lp-form { position: sticky; top: 0; pointer-events: auto; transform: translateY(100svh); }
+.lp-form-hold__space { height: calc((var(--form-in) + var(--hold)) * 100svh); }
 .lp-form {
   position: relative; min-height: 100svh; overflow: hidden;
   display: flex; align-items: flex-start; justify-content: center;

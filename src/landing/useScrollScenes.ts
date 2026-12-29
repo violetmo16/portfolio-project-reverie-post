@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { HOLD, PINNED, SCENES, SEGMENT, TRANSITION } from './scenes';
-import { createStageRenderer, sceneState } from './stageRenderer';
+import { createStageRenderer, easeInOut, sceneState } from './stageRenderer';
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a: number, b: number, v: number) => { const x = clamp((v - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -17,6 +17,11 @@ const GLIDE_TOUCH = 2.05;
 /** How far inside a scene's hold to stop (stage heights). The same at both ends, so that forward and
  *  backward moves cover the same distance at the same speed; the card is fully shown between them. */
 const REST = 0.12;
+/** The bottom of the last scene darkens from this far before the form starts to rise. */
+const END_FADE = 0.2;
+/** Where the form comes to rest: a little past the end of its slide-in, like a scene. */
+const FORM_IN = PINNED + TRANSITION; // slide-in complete: it takes as long as a hand-over between scenes
+const FORM_REST = FORM_IN + 0.2;
 /** After a swipe, the glide takes over once momentum drops below this (stage heights per second). */
 const TAKEOVER_SPEED = 0.9;
 /** The same for a wheel or trackpad, which must also have slowed well below its own top speed. */
@@ -52,8 +57,8 @@ function route(x0: number, x1: number) {
 function restingPoint(x: number, dir: 1 | -1): number | null {
   if (x <= 0) return null;
   if (x > PINNED) { // the last scene is sliding away to reveal the form
-    if (x >= PINNED + 0.9) return null; // the form is in place, give or take a nudge
-    return dir > 0 ? PINNED + 1 : PINNED - HOLD * 0.55; // back to just before the end fade
+    if (x >= FORM_IN - (dir > 0 ? 0.02 : 0.1)) return null; // the form is in place, give or take a nudge
+    return dir > 0 ? FORM_REST : PINNED - END_FADE; // back to just before the end fade
   }
   const i = Math.min(LAST, Math.floor(x / SEGMENT));
   const t = x - i * SEGMENT;
@@ -100,7 +105,15 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
     /** Paints the scenes and places the cards. Returns true while a glow is animating. */
     const render = (s: number) => {
       const rm = reduce.matches;
-      const x = s / vh;
+      // The form's slide-in: the stage moves up and out with it.
+      const p = clamp((s / vh - PINNED) / TRANSITION);
+      const rise = p > 0.9999 ? vh : easeInOut(p) * vh;
+      // The form overlaps the stage by 3px, so no sliver of the scene shows at the join between pixels.
+      const formOffset = rise > 0 ? Math.max(0, vh - rise - 3) - Math.max(0, PINNED * vh - (window.scrollY - top)) : vh;
+      stageEl.style.transform = rise > 0 ? `translate3d(0, ${(-rise).toFixed(2)}px, 0)` : '';
+      formEl.style.transform = formOffset === 0 ? 'none' : `translate3d(0, ${formOffset.toFixed(2)}px, 0)`;
+      if (rise === vh) return false; // the form covers the stage
+      const x = Math.min(s / vh, PINNED);
       const animating = renderer.draw({ x, reduce: rm, narrow: narrow.matches, now: performance.now() });
       for (let i = 0; i < SCENES.length; i++) {
         const card = cards[i];
@@ -119,7 +132,7 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
       }
       if (hint) hint.style.opacity = String(1 - clamp(x / 0.2));
       // Darken the bottom of the last scene as it hands over to the form.
-      if (endFade) endFade.style.opacity = smooth(PINNED - HOLD * 0.55, PINNED, x).toFixed(3);
+      if (endFade) endFade.style.opacity = smooth(PINNED - END_FADE, PINNED + 0.1, s / vh).toFixed(3);
       return animating;
     };
 
@@ -128,7 +141,7 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
       const x = s / vh;
       let a = 0;
       for (let i = 0; i <= LAST; i++) if (x - i * SEGMENT >= -TRANSITION / 2) a = i;
-      if (formEl.getBoundingClientRect().top < window.innerHeight * 0.5) a = SCENES.length;
+      if (x > PINNED + TRANSITION / 2) a = SCENES.length;
       if (a !== activeRef.current) { activeRef.current = a; setActive(a); }
       // Load art two scenes ahead of the one on screen.
       const want = Math.min(SCENES.length, Math.max(loadedRef.current, a + 2));
@@ -170,7 +183,7 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
     let swiped = false, wheeled = false, releasedAt = 0, speed = 0, topSpeed = 0, lastScrollAt = 0;
     const jumpTo = (y: number) => { synced = true; window.scrollTo({ top: top + y, behavior: 'instant' }); };
     const aim = () => {
-      const y = clamp(window.scrollY - top, 0, PINNED * vh);
+      const y = clamp(window.scrollY - top, 0, FORM_REST * vh);
       if (glide !== null && !synced) { target = dir > 0 ? Math.max(glide, y) : Math.min(glide, y); return; }
       if (glide !== null && Math.abs(y - glide) > 1.5) glide = null; // the visitor scrolled on
       target = y;
@@ -185,7 +198,7 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
     const takeOver = () => {
       if (glide !== null || settleRaf || reduce.matches || !fading(performance.now())) return;
       const x = (window.scrollY - top) / vh;
-      const rest = x < PINNED ? restingPoint(x, dir) : null;
+      const rest = restingPoint(x, dir);
       if (rest === null) return;
       glide = rest * vh; synced = false; aim(); queueSettle();
     };
@@ -205,18 +218,12 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
     movePageRef.current = movePage;
     const settle = () => {
       if (touching || settleRaf) return;
-      const from = window.scrollY;
-      const x = (from - top) / vh;
-      const rest = restingPoint(x, dir);
-      // Focusing a form field can scroll the form a little; leave someone who is typing alone.
-      if (rest === null || (x > PINNED && formEl.contains(document.activeElement))) {
-        if (!synced) { synced = true; aim(); } // momentum carried the page past the resting point
-        return;
-      }
-      if (x <= PINNED) { glide = rest * vh; jumpTo(glide); return; }
-      // The form isn't pinned, so here the page itself has to move.
-      const to = top + rest * vh;
-      movePage((p) => from + (to - from) * p, Math.min(1400, 450 + 700 * Math.abs(to - from) / vh));
+      const x = (window.scrollY - top) / vh;
+      // Focusing a form field can scroll the form a little; bring it back for someone who is typing.
+      const typing = x > PINNED + TRANSITION / 2 && formEl.contains(document.activeElement);
+      const rest = restingPoint(x, typing ? 1 : dir);
+      if (rest !== null) { glide = rest * vh; jumpTo(glide); }
+      else if (!synced) { synced = true; aim(); } // momentum carried the page past the resting point
     };
     const queueSettle = () => { window.clearTimeout(timer); timer = window.setTimeout(settle, SETTLE_DELAY); };
     const onInput = () => { cancelSettle(); queueSettle(); };
@@ -259,7 +266,7 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
     onScroll();
     // Dev only: render a scroll position synchronously (lets screenshots skip the easing).
     if (import.meta.env.DEV) (window as unknown as { __lp: (x: number) => void }).__lp = (x) => {
-      window.scrollTo(0, top + x * vh); target = current = clamp(x * vh, 0, PINNED * vh); velocity = 0; updateState(); render(current);
+      window.scrollTo(0, top + x * vh); target = current = clamp(x * vh, 0, FORM_REST * vh); velocity = 0; updateState(); render(current);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
@@ -295,7 +302,7 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
     const from = (window.scrollY - top) / vh;
     // Stop as soon as the scene is fully there: the near end of its hold, whichever way we come.
     const first = i * SEGMENT + REST, last = i * SEGMENT + HOLD - REST;
-    const to = i >= SCENES.length ? PINNED + 1 : i === 0 ? 0 : clamp(from, first, last);
+    const to = i >= SCENES.length ? FORM_REST : i === 0 ? 0 : clamp(from, first, last);
     const { length, at } = route(from, to);
     // About 1.4 s to a neighbouring scene, and longer for each scene passed on the way.
     const duration = clamp(360 + 590 * length, 1240, 2600);

@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { SCENES, PINNED, HOLD } from './scenes';
+import { SCENES, PINNED, HOLD, TRANSITION } from './scenes';
 import { useScrollScenes } from './useScrollScenes';
 import LeadForm from './LeadForm';
 import MusicToggle from './MusicToggle';
@@ -20,7 +20,7 @@ export default function Landing() {
     <>
       <a className="lp-skip" href="#next-steps">Skip to the form</a>
       <main>
-        <div className="lp-track" ref={track} style={{ ['--pinned' as string]: PINNED }}>
+        <div className="lp-track" ref={track} style={{ ['--pinned' as string]: PINNED, ['--form-in' as string]: TRANSITION, ['--hold' as string]: HOLD }}>
           <div className="lp-stage" ref={stage}>
             <a className="logo lp-logo" href={mainSite()}>The Reverie Post</a>
 
@@ -66,7 +66,7 @@ export default function Landing() {
         </nav>
 
         {/* The form pauses at the top of the screen for the same scroll distance a scene holds. */}
-        <div className="lp-form-hold" style={{ ['--hold' as string]: HOLD }}>
+        <div className="lp-form-hold" style={{ ['--form-in' as string]: TRANSITION, ['--hold' as string]: HOLD }}>
           <LeadForm ref={form} />
           <div className="lp-form-hold__space" aria-hidden="true" />
         </div>

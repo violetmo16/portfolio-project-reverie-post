@@ -21,7 +21,7 @@ const LAST = SCENES.length - 1;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 // Sine in-out: peaks at ~1.6× the average speed (a cubic peaks at 3×), so the new scene glides in.
-const easeInOut = (x: number) => (1 - Math.cos(Math.PI * x)) / 2;
+export const easeInOut = (x: number) => (1 - Math.cos(Math.PI * x)) / 2;
 
 /** CSS-style keyframes: values at offsets 0–1, eased in-out between each pair. */
 const keyframes = (at: number[], values: number[], p: number) => {
@@ -103,7 +103,9 @@ export function createStageRenderer(canvas: HTMLCanvasElement) {
       c.width = Math.round(W * k);
       c.height = Math.round(H * k);
     }
-    for (const c of [ctx, bctx, fctx]) c.imageSmoothingQuality = 'high';
+    // Not 'high': Chrome then resamples every layer with a costly filter on every frame, which cut a
+    // laptop-size window to about 20 fps. At this near 1:1 scale 'medium' looks the same.
+    for (const c of [ctx, bctx, fctx]) c.imageSmoothingQuality = 'medium';
   };
 
   /** now = null: reduced motion, a steady glow. */
