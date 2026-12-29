@@ -11,9 +11,16 @@ const LAST = SCENES.length - 1;
 const SETTLE_DELAY = 180;
 /** Spring rates (per second) for the visuals: following the scroll, and gliding to a resting point. */
 const FOLLOW = 13;
-const GLIDE = 4.5;
+const FOLLOW_WHEEL = 7; // wheels and trackpads cover a hand-over in a flick: trail behind, so it can be seen
+const GLIDE = 1.6;
+const GLIDE_TOUCH = 2.05;
+/** How far inside a scene's hold to stop (stage heights). The same at both ends, so that forward and
+ *  backward moves cover the same distance at the same speed; the card is fully shown between them. */
+const REST = 0.12;
 /** After a swipe, the glide takes over once momentum drops below this (stage heights per second). */
 const TAKEOVER_SPEED = 0.9;
+/** The same for a wheel or trackpad, which must also have slowed well below its own top speed. */
+const TAKEOVER_SPEED_WHEEL = 0.5;
 
 /**
  * The route for a progress-dot move from x0 to x1: maps progress 0–1 to a scroll position. Little
@@ -50,9 +57,9 @@ function restingPoint(x: number, dir: 1 | -1): number | null {
   }
   const i = Math.min(LAST, Math.floor(x / SEGMENT));
   const t = x - i * SEGMENT;
-  if (i > 0 && t < 0.04) return i * SEGMENT + 0.06; // the card finishes arriving at 0.06
+  if (i > 0 && t < 0.04) return i * SEGMENT + REST; // the card is still arriving
   if (i === LAST || t <= HOLD - 0.05) return null; // the card has barely begun to leave
-  return dir > 0 ? (i + 1) * SEGMENT + 0.06 : i * SEGMENT + HOLD - 0.12;
+  return dir > 0 ? (i + 1) * SEGMENT + REST : i * SEGMENT + HOLD - REST;
 }
 
 /**
@@ -131,7 +138,8 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
     /** Move `current` toward `target` for dt seconds; speed never jumps and it never overshoots. */
     const advance = (dt: number) => {
       if (current < 0 || reduce.matches) { current = target; velocity = 0; return; }
-      rate = glide !== null ? GLIDE : rate + (FOLLOW - rate) * (1 - Math.exp(-dt / 0.25));
+      const follow = swiped || settleRaf ? FOLLOW : FOLLOW_WHEEL; // progress-dot moves are paced already
+      rate = glide !== null ? (swiped ? GLIDE_TOUCH : GLIDE) : rate + (follow - rate) * (1 - Math.exp(-dt / 0.25));
       const d = current - target;
       // Arriving fast with little distance left would overshoot: brake just hard enough.
       const w = d * velocity < 0 ? Math.max(rate, Math.min(60, -velocity / d)) : rate;
@@ -159,7 +167,7 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
     let lastY = window.scrollY, dir: 1 | -1 = 1, touching = false, timer = 0, settleRaf = 0;
     // Where the visuals are gliding to (px), and whether the real scroll position is there yet.
     let glide: number | null = null, synced = true;
-    let swiped = false, releasedAt = 0, speed = 0, lastScrollAt = 0;
+    let swiped = false, wheeled = false, releasedAt = 0, speed = 0, topSpeed = 0, lastScrollAt = 0;
     const jumpTo = (y: number) => { synced = true; window.scrollTo({ top: top + y, behavior: 'instant' }); };
     const aim = () => {
       const y = clamp(window.scrollY - top, 0, PINNED * vh);
@@ -167,11 +175,15 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
       if (glide !== null && Math.abs(y - glide) > 1.5) glide = null; // the visitor scrolled on
       target = y;
     };
-    /** After a swipe, start the glide while momentum is still fading, so it never stops and restarts. */
+    /** Whether a swipe or trackpad flick is dying down. */
+    const fading = (now: number) => {
+      const moving = now - lastScrollAt < 50;
+      if (swiped) return !touching && now - releasedAt >= 60 && (!moving || speed <= TAKEOVER_SPEED * vh);
+      return wheeled && moving && topSpeed > vh && speed < Math.min(TAKEOVER_SPEED_WHEEL * vh, topSpeed * 0.35);
+    };
+    /** Start the glide while momentum is still fading, so the picture never stops and restarts. */
     const takeOver = () => {
-      const now = performance.now();
-      if (!swiped || touching || glide !== null || reduce.matches || now - releasedAt < 60) return;
-      if (now - lastScrollAt < 50 && speed > TAKEOVER_SPEED * vh) return;
+      if (glide !== null || settleRaf || reduce.matches || !fading(performance.now())) return;
       const x = (window.scrollY - top) / vh;
       const rest = x < PINNED ? restingPoint(x, dir) : null;
       if (rest === null) return;
@@ -210,19 +222,21 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
     const onInput = () => { cancelSettle(); queueSettle(); };
     const onTouch = (e: TouchEvent) => { 
       touching = e.touches.length > 0;
-      swiped = true;
+      swiped = true; wheeled = false;
       if (!touching) releasedAt = performance.now();
       else if (glide !== null && !synced) jumpTo(glide); // a new swipe starts from what's on screen
       onInput();
       if (!raf) raf = requestAnimationFrame(tick);
     };
-    const onClick = () => { swiped = false; }; // a tapped dot or button scrolls by itself
+    const onWheel = () => { swiped = false; wheeled = true; };
+    const onClick = () => { swiped = false; wheeled = false; }; // a tapped dot or button scrolls by itself
 
     const onScroll = () => {
       const y = window.scrollY;
       const now = performance.now();
       if (y !== lastY) dir = y > lastY ? 1 : -1;
       speed = speed * 0.6 + 0.4 * Math.abs(y - lastY) / Math.max(0.004, (now - lastScrollAt) / 1000);
+      topSpeed = now - lastScrollAt > SETTLE_DELAY ? speed : Math.max(topSpeed, speed); // per gesture
       lastScrollAt = now;
       lastY = y;
       if (!settleRaf) queueSettle();
@@ -253,6 +267,7 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
     const touches = ['touchstart', 'touchend', 'touchcancel'] as const;
     inputs.forEach((n) => window.addEventListener(n, onInput, { passive: true }));
     touches.forEach((n) => window.addEventListener(n, onTouch, { passive: true }));
+    window.addEventListener('wheel', onWheel, { passive: true });
     window.addEventListener('click', onClick);
     reduce.addEventListener('change', relayout);
     narrow.addEventListener('change', relayout);
@@ -264,6 +279,7 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
       touches.forEach((n) => window.removeEventListener(n, onTouch));
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('wheel', onWheel);
       window.removeEventListener('click', onClick);
       reduce.removeEventListener('change', relayout);
       narrow.removeEventListener('change', relayout);
@@ -278,11 +294,11 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
     const top = trackEl.getBoundingClientRect().top + window.scrollY;
     const from = (window.scrollY - top) / vh;
     // Stop as soon as the scene is fully there: the near end of its hold, whichever way we come.
-    const first = i * SEGMENT + 0.06, last = i * SEGMENT + HOLD - 0.12;
+    const first = i * SEGMENT + REST, last = i * SEGMENT + HOLD - REST;
     const to = i >= SCENES.length ? PINNED + 1 : i === 0 ? 0 : clamp(from, first, last);
     const { length, at } = route(from, to);
     // About 1.4 s to a neighbouring scene, and longer for each scene passed on the way.
-    const duration = Math.min(2500, 750 + 340 * length);
+    const duration = clamp(360 + 590 * length, 1240, 2600);
     movePageRef.current((p) => top + at(p) * vh, duration);
     return duration;
   };
