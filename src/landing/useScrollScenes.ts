@@ -7,10 +7,31 @@ const smooth = (a: number, b: number, v: number) => { const x = clamp((v - a) / 
 
 const LAST = SCENES.length - 1;
 
+/** How long the page must be still before an unfinished hand-over completes itself. */
+const SETTLE_DELAY = 180;
+
+/**
+ * Where to come to rest if scrolling stops at x (in stage heights), or null if x is already a good
+ * place to stop. Always carries on in the direction of travel, so it never undoes a scroll.
+ */
+function restingPoint(x: number, dir: 1 | -1): number | null {
+  if (x <= 0) return null;
+  if (x > PINNED) { // the last scene is sliding away to reveal the form
+    if (x >= PINNED + 0.9) return null; // the form is in place, give or take a nudge
+    return dir > 0 ? PINNED + 1 : PINNED - HOLD * 0.55; // back to just before the end fade
+  }
+  const i = Math.min(LAST, Math.floor(x / SEGMENT));
+  const t = x - i * SEGMENT;
+  if (i > 0 && t < 0.04) return i * SEGMENT + 0.06; // the card finishes arriving at 0.06
+  if (i === LAST || t <= HOLD - 0.05) return null; // the card has barely begun to leave
+  return dir > 0 ? (i + 1) * SEGMENT + 0.06 : i * SEGMENT + HOLD - 0.12;
+}
+
 /**
  * Drives the pinned stage from the scroll position. The visuals follow a smoothed copy of the
  * scroll position (eased toward the real one every frame), so motion stays soft while the page
- * itself scrolls natively. The scenes are painted into one canvas (see stageRenderer.ts); the story
+ * itself scrolls natively. If scrolling stops part-way through a hand-over, the page finishes the
+ * move itself (see restingPoint), so it never rests between scenes. The scenes are painted into one canvas (see stageRenderer.ts); the story
  * cards, hint and end fade are DOM elements driven with transform and opacity.
  */
 export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<HTMLElement>, form: RefObject<HTMLElement>) {
@@ -89,12 +110,41 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
       if (!raf) last = 0;
     };
 
+    // Finishing an unfinished hand-over. Any input from the visitor takes over straight away.
+    let lastY = window.scrollY, dir: 1 | -1 = 1, touching = false, timer = 0, settleRaf = 0;
+    const cancelSettle = () => { cancelAnimationFrame(settleRaf); settleRaf = 0; };
+    const settle = () => {
+      if (touching || settleRaf) return;
+      const from = window.scrollY;
+      const x = (from - top) / vh;
+      const rest = restingPoint(x, dir);
+      // Focusing a form field can scroll the form a little; leave someone who is typing alone.
+      if (rest === null || (x > PINNED && formEl.contains(document.activeElement))) return;
+      const to = top + rest * vh;
+      if (reduce.matches) { window.scrollTo({ top: to, behavior: 'instant' }); return; }
+      const duration = Math.min(1400, 450 + 700 * Math.abs(to - from) / vh);
+      const start = performance.now();
+      const step = (now: number) => {
+        const p = clamp((now - start) / duration);
+        window.scrollTo({ top: from + (to - from) * smooth(0, 1, p), behavior: 'instant' });
+        settleRaf = p < 1 ? requestAnimationFrame(step) : 0;
+      };
+      settleRaf = requestAnimationFrame(step);
+    };
+    const queueSettle = () => { window.clearTimeout(timer); timer = window.setTimeout(settle, SETTLE_DELAY); };
+    const onInput = () => { cancelSettle(); queueSettle(); };
+    const onTouch = (e: TouchEvent) => { touching = e.touches.length > 0; onInput(); };
+
     const onScroll = () => {
+      const y = window.scrollY;
+      if (y !== lastY) dir = y > lastY ? 1 : -1;
+      lastY = y;
+      if (!settleRaf) queueSettle();
       target = clamp(window.scrollY - top, 0, PINNED * vh);
       updateState();
       if (!raf) raf = requestAnimationFrame(tick);
     };
-    const onResize = () => { measure(); current = -1; onScroll(); };
+    const onResize = () => { cancelSettle(); measure(); current = -1; onScroll(); };
 
     renderer.onLoad = () => { if (!raf) raf = requestAnimationFrame(tick); }; // repaint as art arrives
     measure();
@@ -106,10 +156,18 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
+    const inputs = ['wheel', 'pointerdown', 'keydown'] as const;
+    const touches = ['touchstart', 'touchend', 'touchcancel'] as const;
+    inputs.forEach((n) => window.addEventListener(n, onInput, { passive: true }));
+    touches.forEach((n) => window.addEventListener(n, onTouch, { passive: true }));
     reduce.addEventListener('change', onResize);
     narrow.addEventListener('change', onResize);
     return () => {
       cancelAnimationFrame(raf);
+      cancelSettle();
+      window.clearTimeout(timer);
+      inputs.forEach((n) => window.removeEventListener(n, onInput));
+      touches.forEach((n) => window.removeEventListener(n, onTouch));
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       reduce.removeEventListener('change', onResize);
