@@ -15,7 +15,8 @@ import { HOLD, SCENES, SEGMENT, TRANSITION } from './scenes';
  */
 
 const ART_W = 1440;
-const ART_RATIO = 1440 / 1024;
+const ART_H = 1024;
+const ART_RATIO = ART_W / ART_H;
 const SHADE = '8, 11, 45'; // --rp-indigo-950
 const LAST = SCENES.length - 1;
 
@@ -108,6 +109,17 @@ export function createStageRenderer(canvas: HTMLCanvasElement) {
     for (const c of [ctx, bctx, fctx]) c.imageSmoothingQuality = 'medium';
   };
 
+  /**
+   * Draw a layer at (x, y), w × h in CSS pixels. The position goes into the transform, not into
+   * drawImage: iPhones round drawImage's rectangle to whole canvas pixels, so as a scene slowed to a
+   * stop each layer moved in little hops, at a different moment from its neighbours.
+   */
+  const drawLayer = (c: Ctx, a: Art, x: number, y: number, w: number, h: number) => {
+    c.setTransform((k * w) / ART_W, 0, 0, (k * h) / ART_H, k * x, k * y);
+    c.drawImage(a, 0, 0, ART_W, ART_H);
+    c.setTransform(k, 0, 0, k, 0, 0);
+  };
+
   /** now = null: reduced motion, a steady glow. */
   const glow = (c: Ctx, fx: 'fire' | 'stars', lx: number, ly: number, w: number, h: number, now: number | null) => {
     let cx, cy, rx, ry, alpha, stops: [number, string][];
@@ -164,18 +176,17 @@ export function createStageRenderer(canvas: HTMLCanvasElement) {
       if (l.fx) {
         fctx.setTransform(1, 0, 0, 1, 0, 0);
         fctx.clearRect(0, 0, fxBuf.width, fxBuf.height);
-        fctx.setTransform(k, 0, 0, k, 0, 0);
-        fctx.drawImage(a, lx, ly, w, h);
+        drawLayer(fctx, a, lx, ly, w, h);
         glow(fctx, l.fx, lx, ly, w, h, rm ? null : f.now);
         c.drawImage(fxBuf, 0, 0, W, H);
       } else {
-        c.drawImage(a, lx, ly, w, h);
+        drawLayer(c, a, lx, ly, w, h);
       }
     });
 
     if (st.eOut > 0) {
       c.fillStyle = `rgba(${SHADE}, ${(st.eOut * 0.65).toFixed(3)})`;
-      c.fillRect(0, 0, W, H);
+      c.fillRect(0, 0, W + 1, H + 1); // the canvas can be a fraction of a pixel larger than W × H
     }
 
     if (rm) return;
@@ -184,8 +195,20 @@ export function createStageRenderer(canvas: HTMLCanvasElement) {
     // The feather still reaches well into the screen when a hand-over starts or ends, so it eases in
     // over the first quarter of the movement and out over the last: switching it on or off in one
     // frame made the top (scrolling down) or bottom (scrolling up) flash darker.
+    // Phones have less spare art beyond the screen, so there the layers' edges came into view while the
+    // feather was still faint, as hard lines. There it is always at full strength instead, and grows
+    // from nothing as the edge comes into view.
     let g: CanvasGradient | null = null;
-    if (st.eIn < 1) {
+    const grow = (d: number) => easeInOut(clamp(d / (H * 0.25))); // d = how far the edge has moved from its resting place
+    if (st.eIn < 1 && f.narrow) {
+      const e = py + edge, n = grow(edge);
+      g = c.createLinearGradient(0, e, 0, e + H * 0.42 * n + 1);
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000');
+    } else if (st.eOut > 0 && f.narrow) {
+      const b = py + P + bottom, n = grow(-bottom);
+      g = c.createLinearGradient(0, b - H * 0.4 * n - 1, 0, b);
+      g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    } else if (st.eIn < 1) {
       const e = py + edge;
       const clear = 1 - easeInOut(clamp((st.eIn - 0.75) / 0.25)); // 1 = fully see-through above the edge
       g = c.createLinearGradient(0, e - H * 0.04, 0, e + H * 0.42);
@@ -199,7 +222,7 @@ export function createStageRenderer(canvas: HTMLCanvasElement) {
     if (g) {
       c.globalCompositeOperation = 'destination-in';
       c.fillStyle = g;
-      c.fillRect(0, 0, W, H);
+      c.fillRect(0, 0, W + 1, H + 1);
       c.globalCompositeOperation = 'source-over';
     }
   };
