@@ -9,6 +9,8 @@ const LAST = SCENES.length - 1;
 
 /** How long the page must be still before an unfinished hand-over completes itself. */
 const SETTLE_DELAY = 180;
+/** Longer after a swipe: the last of a phone's momentum moves the page less than once per SETTLE_DELAY. */
+const SETTLE_DELAY_TOUCH = 350;
 /** Spring rates (per second) for the visuals: following the scroll, and gliding to a resting point. */
 const FOLLOW = 13;
 const FOLLOW_WHEEL = 7; // wheels and trackpads cover a hand-over in a flick: trail behind, so it can be seen
@@ -159,6 +161,12 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
       const c = velocity + w * d, e = Math.exp(-w * dt);
       current = target + (d + c * dt) * e;
       velocity = (velocity - w * c * dt) * e;
+      // The last few pixels of a spring take seconds; on a phone that slow creep shimmers. Walk them instead.
+      const left = target - current, pace = 0.06 * vh;
+      if (glide !== null && swiped && Math.abs(left) < 0.08 * vh && Math.abs(velocity) < pace) {
+        velocity = Math.sign(left) * pace;
+        current = Math.abs(left) <= pace * dt ? target : current + velocity * dt;
+      }
       if (Math.abs(target - current) < 0.3 && Math.abs(velocity) < 8) { current = target; velocity = 0; }
     };
 
@@ -181,7 +189,11 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
     // Where the visuals are gliding to (px), and whether the real scroll position is there yet.
     let glide: number | null = null, synced = true;
     let swiped = false, wheeled = false, releasedAt = 0, speed = 0, topSpeed = 0, lastScrollAt = 0;
-    const jumpTo = (y: number) => { synced = true; window.scrollTo({ top: top + y, behavior: 'instant' }); };
+    let jumpedAt = -1e9, jumpedFrom = 0;
+    const jumpTo = (y: number) => {
+      synced = true; jumpedAt = performance.now(); jumpedFrom = window.scrollY;
+      window.scrollTo({ top: top + y, behavior: 'instant' });
+    };
     const aim = () => {
       const y = clamp(window.scrollY - top, 0, FORM_REST * vh);
       if (glide !== null && !synced) { target = dir > 0 ? Math.max(glide, y) : Math.min(glide, y); return; }
@@ -225,7 +237,7 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
       if (rest !== null) { glide = rest * vh; jumpTo(glide); }
       else if (!synced) { synced = true; aim(); } // momentum carried the page past the resting point
     };
-    const queueSettle = () => { window.clearTimeout(timer); timer = window.setTimeout(settle, SETTLE_DELAY); };
+    const queueSettle = () => { window.clearTimeout(timer); timer = window.setTimeout(settle, swiped ? SETTLE_DELAY_TOUCH : SETTLE_DELAY); };
     const onInput = () => { cancelSettle(); queueSettle(); };
     const onTouch = (e: TouchEvent) => { 
       touching = e.touches.length > 0;
@@ -241,6 +253,12 @@ export function useScrollScenes(track: RefObject<HTMLElement>, stage: RefObject<
     const onScroll = () => {
       const y = window.scrollY;
       const now = performance.now();
+      // Leftover momentum can put the page back where it was just before a jump: jump again.
+      if (swiped && !touching && glide !== null && synced && now - jumpedAt < 500
+        && Math.abs(y - top - glide) > 2 && Math.abs(y - jumpedFrom) < 0.1 * vh) {
+        window.scrollTo({ top: top + glide, behavior: 'instant' });
+        return;
+      }
       if (y !== lastY) dir = y > lastY ? 1 : -1;
       speed = speed * 0.6 + 0.4 * Math.abs(y - lastY) / Math.max(0.004, (now - lastScrollAt) / 1000);
       topSpeed = now - lastScrollAt > SETTLE_DELAY ? speed : Math.max(topSpeed, speed); // per gesture

@@ -11,9 +11,11 @@ html:has(body.landing-body) { scroll-behavior: smooth; }
 .lp-skip:focus { top: 16px; }
 
 /* ---------- Pinned stage ---------- */
-/* The stage stays pinned behind the form while that slides in and holds. */
+/* The stage is fixed, not sticky: after a glide the real scroll position jumps to catch up with the
+   picture, and on phones a sticky stage can shift for a frame when it does. The track only provides
+   the scroll distance; the form and footer come after it and cover the stage. */
 .lp-track { position: relative; height: calc((var(--pinned) + var(--form-in) + var(--hold) + 1) * 100svh); background: var(--rp-indigo-950); }
-.lp-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--rp-indigo-950); }
+.lp-stage { position: fixed; z-index: 0; top: 0; left: 0; right: 0; height: 100svh; overflow: hidden; background: var(--rp-indigo-950); }
 
 .lp-logo { position: absolute; z-index: 30; left: var(--page-pad); top: 28px; text-shadow: 0 2px 12px rgba(8, 11, 45, 0.8); }
 .lp-stage::before { /* darker band behind the wordmark, as on the main site's heroes */
@@ -119,6 +121,7 @@ html:has(body.landing-body) { scroll-behavior: smooth; }
 .lp-form__alt { text-align: center; }
 
 .lp-footer {
+  position: relative; z-index: 1;
   background: var(--rp-footer); padding: 24px var(--page-pad);
   display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center;
   font-size: 14px; line-height: 20px; color: var(--rp-lavender-200);
